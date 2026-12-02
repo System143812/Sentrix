@@ -26,7 +26,7 @@ function getCookieOptions() {
     httpOnly: true,
     sameSite: process.env.NODE_ENV === "production" ? "strict" : "none",
     secure: true,
-    maxAge: 8 * 60 * 60 * 1000,
+    maxAge: 6 * 60 * 60 * 1000,
     path: "/",
   };
 }
@@ -93,7 +93,7 @@ export async function login(req, res, next) {
     const token = jwt.sign(
       { id: user.id, email: user.email, username: user.username, role: user.role },
       secret,
-      { expiresIn: "8h" },
+      { expiresIn: "6h" },
     );
 
     res.cookie("sentrix_token", token, getCookieOptions());
