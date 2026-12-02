@@ -3,6 +3,7 @@ import path from "path";
 import os from "os";
 import { fileURLToPath } from "url";
 import selfsigned from "selfsigned";
+import crypto from "crypto";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -93,11 +94,12 @@ export async function getOrCreateServerCertificate(localIps = getLocalIpAddresse
 
   console.log(`[CertManager] Generating/Refreshing server TLS certificate signed by Root CA with SANs for: ${localIps.join(", ")}...`);
 
-  const attrs = [{ name: "commonName", value: "sentrix.local" }];
+  const hostname = process.env.SENTRIX_HOSTNAME || "sentrix.local";
+  const attrs = [{ name: "commonName", value: hostname }];
 
   const altNames = [
     { type: 2, value: "localhost" },
-    { type: 2, value: "sentrix.local" },
+    { type: 2, value: hostname },
     ...localIps.map((ip) => ({ type: 7, ip })),
   ];
 
@@ -130,3 +132,21 @@ export async function getOrCreateServerCertificate(localIps = getLocalIpAddresse
     cert: pems.cert,
   };
 }
+
+/**
+ * Returns metadata about the persistent Root CA certificate.
+ */
+export async function getRootCAMetadata() {
+  const ca = await getOrCreateRootCA();
+  const x509 = new crypto.X509Certificate(ca.cert);
+  return {
+    subject: x509.subject,
+    issuer: x509.issuer,
+    validFrom: x509.validFrom,
+    validTo: x509.validTo,
+    fingerprintSha256: x509.fingerprint256,
+    serialNumber: x509.serialNumber,
+    rawCert: ca.cert,
+  };
+}
+
