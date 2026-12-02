@@ -47,6 +47,14 @@ export default function App() {
   const [authReady, setAuthReady] = useState(false);
   const [groups, setGroups] = useState([]);
   const [telemetryInterval, setTelemetryInterval] = useState(5000);
+  const isLoggingOut = useRef(false);
+  const wasLoggedInRef = useRef(false);
+
+  useEffect(() => {
+    if (user) {
+      wasLoggedInRef.current = true;
+    }
+  }, [user]);
 
   useEffect(() => {
     async function initialize() {
@@ -55,7 +63,10 @@ export default function App() {
           authApi.getCurrentUser(),
           settingsApi.getTelemetrySettings().catch(() => ({ intervalMs: 5000 })),
         ]);
-        setUser(currentUser);
+        if (currentUser) {
+          setUser(currentUser);
+          wasLoggedInRef.current = true;
+        }
         setTelemetryInterval(telemetry?.intervalMs || 5000);
       } catch (error) {
         authApi.clearSavedLogin();
@@ -68,11 +79,19 @@ export default function App() {
 
     function handleUnauthorized() {
       setUser(null);
+    }
+
+    function handleSessionExpired() {
+      if (isLoggingOut.current) return;
+      setUser(null);
       setAuthError(new Error("Session expired. Please log in again."));
     }
+
     window.addEventListener("sentrix:unauthorized", handleUnauthorized);
+    window.addEventListener("sentrix:session-expired", handleSessionExpired);
     return () => {
       window.removeEventListener("sentrix:unauthorized", handleUnauthorized);
+      window.removeEventListener("sentrix:session-expired", handleSessionExpired);
     };
   }, []);
 
@@ -93,6 +112,7 @@ export default function App() {
 
   async function handleLogin(email, password) {
     setAuthError(null);
+    isLoggingOut.current = false;
 
     try {
       const currentUser = await authApi.login(email, password);
@@ -105,11 +125,12 @@ export default function App() {
   }
 
   async function handleLogout() {
+    isLoggingOut.current = true;
     authApi.clearSavedLogin();
     setUser(null);
     setActiveTab("home");
     try {
-      authApi.logout().catch(() => {});
+      await authApi.logout().catch(() => {});
     } catch {}
   }
 

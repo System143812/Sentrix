@@ -1,4 +1,10 @@
 function resolveApiUrl() {
+  if (typeof window !== "undefined") {
+    const port = window.location.port;
+    if (!port || port === "4000" || port === "443" || port === "80") {
+      return ""; // Same-origin when accessed through Caddy (443/80) or Sentrix Core (4000)
+    }
+  }
   const port = import.meta.env.VITE_API_PORT || "4000";
   if (typeof window !== "undefined" && window.location.hostname) {
     return `${window.location.protocol}//${window.location.hostname}:${port}`;
@@ -63,11 +69,16 @@ export async function fetchJson(path, options = {}) {
 
   if (!response.ok || body?.success === false) {
     if (response.status === 401) {
+      const hadToken = Boolean(getAuthToken());
       setAuthToken(null);
       if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("sentrix:unauthorized"));
+        if (hadToken) {
+          window.dispatchEvent(new CustomEvent("sentrix:session-expired"));
+        } else {
+          window.dispatchEvent(new CustomEvent("sentrix:unauthorized"));
+        }
       }
-      throw new Error("Session expired. Please log in again.");
+      throw new Error(hadToken ? "Session expired. Please log in again." : "Authentication required.");
     }
     if (response.status === 504) {
       throw new Error("Agent did not respond in time (Unresponsive / Timeout).");
