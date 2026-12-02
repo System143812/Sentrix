@@ -12,6 +12,10 @@ dotenv.config({ path: path.resolve(__dirname, "../.env") });
 
 import https from "https";
 import { networkIdentity } from "./lib/network-identity.js";
+import { startMdnsService } from "./system/mdns/mdns.service.js";
+import { startLocalDnsServer } from "./system/dns/dns.service.js";
+import { ensureHostsFileEntry } from "./system/dns/hosts-registrar.js";
+import { ensureFirewallRule } from "./system/dns/firewall.utils.js";
 import { Server } from "socket.io";
 const { default: createApp } = await import("./app.js");
 const { ensureDatabaseSchema } = await import("./lib/schema.js");
@@ -49,37 +53,7 @@ const server = https.createServer(sslOptions, app);
 const port = process.env.PORT || 4000;
 const host = process.env.HOST || "0.0.0.0";
 
-// Allowed frontend origins for CORS
-function getClientUrls() {
-  const urls =
-    process.env.CLIENT_URLS ||
-    process.env.CLIENT_URL ||
-    "https://localhost:5173,https://localhost:5174";
-  return urls
-    .split(",")
-    .map((url) => url.trim())
-    .filter(Boolean);
-}
-
-function isDevDashboardOrigin(origin) {
-  try {
-    const { hostname, port } = new URL(origin);
-    const isDashboardPort = port === "5173" || port === "5174";
-    const isLocalhost = hostname === "localhost" || hostname === "127.0.0.1";
-    const isPrivateLan =
-      /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
-      /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
-      /^172\.(1[6-9]|2\d|3[0-1])\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
-      /^100\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname); // Tailscale CGNAT range
-
-    return (
-      isDashboardPort &&
-      (isLocalhost || isPrivateLan)
-    );
-  } catch {
-    return false;
-  }
-}
+import { getClientUrls, isDevDashboardOrigin } from "./lib/path.util.js";
 
 // The public-facing URL of THIS backend
 const backendUrl = process.env.BACKEND_URL || `https://localhost:${port}`;
@@ -130,6 +104,11 @@ networkIdentity.on("ip-changed", async ({ oldIp, newIp, serverUrl }) => {
   }
 });
 
-server.listen(port, host, () => {
+server.listen(port, host, async () => {
   console.log(`Sentrix core running on ${networkIdentity.getServerUrl()}`);
+  const hostname = process.env.SENTRIX_HOSTNAME || "sentrix.local";
+  startMdnsService(port, hostname);
+  startLocalDnsServer(53, hostname);
+  await ensureHostsFileEntry(hostname);
+  await ensureFirewallRule(port);
 });
