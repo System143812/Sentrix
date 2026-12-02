@@ -5,12 +5,20 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import router from "./routes/main.route.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
+import { handleViteProxy } from "./lib/proxy.js";
 import jwt from "jsonwebtoken";
+import path from "path";
+import fs from "fs";
+import { getDistPath } from "./lib/path.util.js";
+import { fileURLToPath } from "url";
 import {
   isUserRateLimited,
   isRequestRateLimited,
   isRequestAuthorized,
 } from "./modules/security/security.service.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const JWT_SECRET = process.env.JWT_SECRET || "sentrix-secret";
 
@@ -18,7 +26,7 @@ function getClientUrls() {
   const urls =
     process.env.CLIENT_URLS ||
     process.env.CLIENT_URL ||
-    "https://localhost:5173,https://localhost:5174";
+    "https://localhost:5173,https://localhost:5174,https://sentrix.local,https://sentrix.local:4000,https://localhost:4000";
   return urls
     .split(",")
     .map((url) => url.trim())
@@ -28,8 +36,8 @@ function getClientUrls() {
 function isDevDashboardOrigin(origin) {
   try {
     const { hostname, port } = new URL(origin);
-    const isDashboardPort = port === "5173" || port === "5174";
-    const isLocalhost = hostname === "localhost" || hostname === "127.0.0.1";
+    const isDashboardPort = !port || port === "4000" || port === "5173" || port === "5174" || port === "3000";
+    const isLocalhost = hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".local") || hostname === "sentrix.local";
     const isPrivateLan =
       /^192\.168\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
       /^10\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(hostname) ||
@@ -59,7 +67,11 @@ function createCorsOrigin(clientUrls) {
 function createApp() {
   const app = express();
   app.disable("x-powered-by");
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+    })
+  );
 
   const clientUrls = getClientUrls();
   app.use(
@@ -74,8 +86,34 @@ function createApp() {
   app.use(express.urlencoded({ extended: false, limit: "500mb" }));
   app.use(cookieParser());
 
+  // Serve built dashboard static files directly (MUST be before security middleware)
+  const staticDistPath = getDistPath(__dirname);
+  if (fs.existsSync(staticDistPath) && fs.existsSync(path.join(staticDistPath, "index.html"))) {
+    console.log(`[Static] Mounting express.static for: ${staticDistPath}`);
+    app.use(express.static(staticDistPath));
+  }
+
   app.use(async (req, res, next) => {
     try {
+      const path = req.path.toLowerCase();
+
+      // Absolute top bypass for static assets and frontend routes
+      const isStaticAsset =
+        path.startsWith("/assets/") ||
+        path.endsWith(".js") ||
+        path.endsWith(".css") ||
+        path.endsWith(".ico") ||
+        path.endsWith(".png") ||
+        path.endsWith(".jpg") ||
+        path.endsWith(".svg") ||
+        path.endsWith(".json") ||
+        path === "/" ||
+        path === "/index.html";
+
+      if (!path.startsWith("/api") && path !== "/health" && !path.startsWith("/trust") && isStaticAsset) {
+        return next();
+      }
+
       // Pre-auth: Try to identify the user if a token is present
       const authHeader = req.headers.authorization || "";
       const token = (authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null) || req.cookies?.sentrix_token;
@@ -95,14 +133,18 @@ function createApp() {
         return res.status(403).json({ success: false, message: "Blocked" });
       }
 
-      const path = req.path.toLowerCase();
+      if (!path.startsWith("/api") && path !== "/health" && !path.startsWith("/trust")) {
+        return next();
+      }
+
       // Ensure we check for both the raw path and the /api prefixed path
       const isOpenPath =
         path.includes("/auth/login") ||
         path.includes("/auth/logout") ||
         path.includes("/auth/register") ||
         path.includes("/auth/me") ||
-        path.includes("/health");
+        path.includes("/health") ||
+        path.includes("/trust");
 
       if (path === "/health" || path === "/api/health") {
         return res.send(`
@@ -206,6 +248,7 @@ function createApp() {
   });
 
   app.use("/", router);
+  app.use(handleViteProxy);
   app.use(notFound);
   app.use(errorHandler);
 
