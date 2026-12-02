@@ -1,0 +1,10 @@
+sentrix.local {
+    tls internal
+
+    # Forward all traffic to Sentrix Core (which runs on HTTPS port 4000)
+    reverse_proxy https://localhost:4000 {
+        transport http {
+            tls_insecure_skip_verify
+        }
+    }
+}
