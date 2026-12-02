@@ -7,6 +7,7 @@ import groupRouter from "../modules/groups/groups.route.js";
 import auditRouter from "../modules/audit/audit.route.js";
 import settingsRouter from "../modules/settings/settings.route.js";
 import filesRouter from "../modules/files/files.route.js";
+import trustRouter from "../modules/trust/trust.route.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import express from "express";
 
@@ -22,6 +23,8 @@ function sendHealth(req, res) {
 router.get("/health", sendHealth);
 router.get("/api/health", sendHealth);
 
+router.use("/api/trust", trustRouter);
+router.use("/trust", trustRouter);
 router.use("/api/auth", authRouter);
 router.use("/api/analytics", authenticate, analyticsRouter);
 router.use("/api/clients", authenticate, clientRouter);
