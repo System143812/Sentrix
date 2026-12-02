@@ -7,5 +7,6 @@ export default defineConfig({
   server: {
     https: true,
     host: true, // Listen on all addresses for local lab access
+    allowedHosts: true,
   },
 });

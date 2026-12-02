@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { runMaintenanceAction, MAINTENANCE_COMMANDS } from "./maintenance.js";
 import { exec } from "child_process";
 import fs from "fs";
+import path from "path";
 
 // Mock child_process.exec and execFile
 vi.mock("child_process", () => ({
