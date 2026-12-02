@@ -22,10 +22,10 @@ describe('userApi', () => {
       ok: true,
       json: () => Promise.resolve({ success: true, data: {} })
     });
-    await userApi.createAdmin('new@u.com', 'pass');
+    await userApi.createAdmin('new@u.com', 'admin', 'pass');
     expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/api/users'), expect.objectContaining({
       method: 'POST',
-      body: JSON.stringify({ email: 'new@u.com', password: 'pass' })
+      body: JSON.stringify({ email: 'new@u.com', username: 'admin', password: 'pass' })
     }));
   });
 });
