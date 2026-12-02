@@ -3,7 +3,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { getOrCreateRootCA, getOrCreateServerCertificate } from "../../src/lib/cert-manager.js";
+import { getOrCreateRootCA, getOrCreateServerCertificate, getRootCAMetadata } from "../../src/lib/cert-manager.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -43,4 +43,13 @@ describe("CertManager", () => {
     expect(san).include("IP Address:192.168.1.100");
     expect(san).include("IP Address:10.0.0.5");
   });
+
+  it("retrieves valid Root CA metadata including fingerprint and validity", async () => {
+    const metadata = await getRootCAMetadata();
+    expect(metadata).toHaveProperty("fingerprintSha256");
+    expect(metadata.fingerprintSha256).toBeTypeOf("string");
+    expect(metadata.subject).include("Sentrix Root CA");
+    expect(metadata.rawCert).toContain("BEGIN CERTIFICATE");
+  });
 });
+
