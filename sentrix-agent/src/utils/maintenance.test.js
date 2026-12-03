@@ -3,6 +3,7 @@ import { runMaintenanceAction, MAINTENANCE_COMMANDS } from "./maintenance.js";
 import { exec } from "child_process";
 import fs from "fs";
 import path from "path";
+import os from "os";
 
 // Mock child_process.exec and execFile
 vi.mock("child_process", () => ({
