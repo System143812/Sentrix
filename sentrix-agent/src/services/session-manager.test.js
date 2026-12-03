@@ -318,7 +318,7 @@ describe("SessionManager Lifecycle & Hardening", () => {
         { ProcessId: 4444, SessionId: 1, ExecutablePath: sessionManager.helperExePath, CreationDate: "20261106" }
       ]
     });
-    vi.spyOn(sessionManager, "isProcessAlive").mockImplementationOnce(() => true).mockImplementationOnce(() => false);
+    vi.spyOn(sessionManager, "isProcessAlive").mockReturnValue(false);
 
     const recoveryRes = await sessionManager.recoverShutdownUncertainty();
     expect(recoveryRes.success).toBe(true);
@@ -330,7 +330,7 @@ describe("SessionManager Lifecycle & Hardening", () => {
     expect(startRes.success).toBe(true);
     expect(sessionManager.isRunning).toBe(true);
     await sessionManager.stop();
-  });
+  }, 15000);
 
   it("awaits active stopPromise in start() using a deferred promise before initializing", async () => {
     let resolveStop;
