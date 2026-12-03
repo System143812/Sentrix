@@ -40,6 +40,8 @@ import { SearchFilterBar } from "./SearchFilterBar.jsx";
 import { Pagination } from "./Pagination.jsx";
 import { useToast } from "./ToastProvider.jsx";
 import { DetailLoader } from "./DetailLoader.jsx";
+import { SegmentedControl } from "./SegmentedControl.jsx";
+import { SelectDropdown } from "./SelectDropdown.jsx";
 import * as clientApi from "../services/clientApi.js";
 import * as settingsApi from "../services/settingsApi.js";
 import {
@@ -66,37 +68,21 @@ function DetailViewSwitch({ activeView, onChange, canControl }) {
     ...(canControl ? [{ id: "remoteControl", label: "Remote", icon: Terminal }] : []),
   ];
 
-  const totalButtons = buttons.length;
-  const activeIndex = buttons.findIndex(b => b.id === activeView);
-
   return (
-    <div className="relative mb-6 flex items-center p-1 rounded-lg border border-slate-200 overflow-hidden w-full max-w-2xl shadow-sm">
-      {/* Animated Active Pill Indicator */}
-      <div 
-        className="absolute h-[calc(100%-8px)] rounded-md bg-slate-900 transition-all duration-300 ease-in-out shadow-sm"
-        style={{
-          left: `calc(8px + ${activeIndex} * (100% - 8px) / ${totalButtons})`,
-          width: `calc((100% - 8px) / ${totalButtons} - 8px)`,
-        }}
+    <div className="mb-6">
+      <SegmentedControl
+        options={buttons.map((b) => ({
+          label: b.label,
+          value: b.id,
+          icon: <b.icon size={14} strokeWidth={1.5} className="shrink-0" />,
+        }))}
+        value={activeView}
+        onChange={onChange}
+        mode="light"
+        size="md"
+        stretch={false}
+        iconization={true}
       />
-
-      {buttons.map((button) => {
-        const Icon = button.icon;
-        const selected = activeView === button.id;
-
-        return (
-          <button
-            key={button.id}
-            onClick={() => onChange(button.id)}
-            className={`relative z-10 flex flex-1 items-center justify-center gap-2.5 h-9 px-3 rounded-md text-xs font-bold tracking-tight transition-all duration-200 whitespace-nowrap ${
-                          selected ? 'text-white' : 'text-slate-500 hover:text-slate-800'
-                        }`}
-          >
-            <Icon size={14} strokeWidth={1.5} className="shrink-0" />
-            <span className="hidden sm:inline">{button.label}</span>
-          </button>
-        );
-      })}
     </div>
   );
 }
@@ -270,7 +256,7 @@ export function DeviceTable({
         loading={isArchiving}
       />
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all hover:shadow-sm">
+      <div className="overflow-visible rounded-lg border border-slate-200 bg-white shadow-sm transition-all hover:shadow-sm">
         <div className="hidden border-b border-slate-100 bg-slate-50/50 px-5 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400 xl:grid xl:grid-cols-[48px_minmax(160px,1fr)_minmax(130px,0.8fr)_minmax(240px,1.3fr)_minmax(180px,0.9fr)_100px_auto] xl:items-center xl:gap-8">
           <div />
           <div>Device</div>
@@ -289,11 +275,13 @@ export function DeviceTable({
 
             return (
               <article
-                className={`bg-white transition ${expanded ? "bg-slate-50/30" : "hover:bg-slate-50/50"}`}
+                className={`rounded-lg transition-all duration-200 ${
+                  expanded ? "bg-slate-100/60 shadow-sm" : "bg-white"
+                }`}
                 key={device.id}
               >
-                <div 
-                  className="flex cursor-pointer flex-col gap-5 px-4 py-6 sm:px-6 xl:grid xl:grid-cols-[48px_minmax(160px,1fr)_minmax(130px,0.8fr)_minmax(240px,1.3fr)_minmax(180px,0.9fr)_100px_auto] xl:items-start xl:gap-8 xl:py-5"
+                <div
+                  className="group flex cursor-pointer flex-col gap-5 px-4 py-6 sm:px-6 xl:grid xl:grid-cols-[48px_minmax(160px,1fr)_minmax(130px,0.8fr)_minmax(240px,1.3fr)_minmax(180px,0.9fr)_100px_auto] xl:items-start xl:gap-8 xl:py-5 transition-all duration-200 hover:bg-slate-100/80 hover:scale-[0.998] hover:shadow-sm"
                   onClick={() => setExpandedId(expanded ? null : device.id)}
                 >
                   <div className="flex items-center justify-between xl:block">
@@ -310,7 +298,7 @@ export function DeviceTable({
                       title={expanded ? "Collapse details" : "Expand details"}
                       type="button"
                     >
-                      <ChevronDown size={18} strokeWidth={2.5} />
+                      <ChevronDown size={18} strokeWidth={2.5} className={expanded ? "chevron-collapse-hint" : "chevron-hint"} />
                     </button>
 
                     <div className="flex items-center gap-3 xl:hidden">
@@ -384,32 +372,25 @@ export function DeviceTable({
                     <span className="mb-2 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
                       Assigned Group
                     </span>
-                    <div className="relative w-full xl:w-44">
-                      <select
-                        className="h-10 w-full appearance-none rounded-md border border-slate-200 bg-white pl-3 pr-8 text-xs font-semibold text-slate-600 outline-none transition-all duration-200 hover:border-slate-300 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer shadow-sm"
-                        onClick={(e) => e.stopPropagation()}
-                        onChange={async (event) => {
-                          try {
-                            await onUpdateGroup(device.id, event.target.value);
-                          } catch (error) {}
-                        }}
-                        value={groupValue}
-                      >
-                        {[
+                    <div className="w-full xl:w-44" onClick={(e) => e.stopPropagation()}>
+                      <SelectDropdown
+                        options={[
                           ...new Set([
                             "Unassigned",
                             ...groups.map((group) => group.name),
                             groupValue,
                           ]),
-                        ].map((group) => (
-                          <option key={group} value={group}>
-                            {group}
-                          </option>
-                        ))}
-                      </select>
-                      <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-                        <ChevronDown size={14} strokeWidth={1.5} />
-                      </div>
+                        ].map((group) => ({ value: group, label: group }))}
+                        value={groupValue}
+                        onChange={async (val) => {
+                          try {
+                            await onUpdateGroup(device.id, val);
+                          } catch (error) {}
+                        }}
+                        size="md"
+                        mode="light"
+                        icon={Users}
+                      />
                     </div>
                   </div>
 
@@ -428,7 +409,7 @@ export function DeviceTable({
 
                   <div className="flex items-center justify-between border-t border-slate-100 pt-5 xl:justify-end xl:border-0 xl:pt-0">
                     <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">Management</span>
-                    <div className="group relative">
+                    <div className="relative group/archive">
                       <button
                         className="grid h-10 w-10 place-items-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600 shadow-sm transition-all hover:border-rose-300 hover:bg-rose-100 active:scale-95 xl:h-9 xl:w-9"
                         onClick={(e) => {
@@ -440,7 +421,7 @@ export function DeviceTable({
                       >
                         <Archive size={18} strokeWidth={2.5} />
                       </button>
-                      <span className="pointer-events-none absolute bottom-full right-0 z-20 mb-3 hidden w-48 rounded-lg bg-slate-900 px-3 py-2 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm xl:group-hover:block">
+                      <span className="pointer-events-none absolute bottom-full right-0 z-50 mb-3 hidden w-48 rounded-lg bg-slate-900 px-3 py-2 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm xl:group-hover/archive:block">
                         Archive this device from the registered list
                         <div className="absolute right-3 top-full border-[6px] border-transparent border-t-slate-900" />
                       </span>

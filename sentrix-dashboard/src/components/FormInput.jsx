@@ -13,6 +13,7 @@ export function FormInput({
   disabled = false,
   required = false,
   autoComplete = "off",
+  maxLength = undefined,
   className = "",
   containerClassName = "",
   icon: Icon = null,
@@ -45,6 +46,7 @@ export function FormInput({
           placeholder={placeholder}
           disabled={disabled}
           required={required}
+          maxLength={maxLength}
           autoComplete={autoComplete}
           aria-label={label}
           aria-describedby={error ? `${name}-error` : undefined}

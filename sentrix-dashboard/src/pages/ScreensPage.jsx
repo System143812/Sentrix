@@ -3,12 +3,16 @@ import {
   Monitor,
   Eye,
   CheckCircle2,
+  LayoutGrid,
+  Table,
+  Filter,
 } from "lucide-react";
 import { PageHeader } from "../components/PageHeader.jsx";
 import { Card } from "../components/Card.jsx";
 import { SearchFilterBar } from "../components/SearchFilterBar.jsx";
 import { ScreenMonitorModal } from "../components/ScreenMonitorModal.jsx";
 import { DeviceGridCard } from "../components/DeviceGridCard.jsx";
+import { SegmentedControl } from "../components/SegmentedControl.jsx";
 import { matchesSearch } from "../shared/utils.js";
 
 export function ScreensPage({ dashboardData }) {
@@ -136,6 +140,7 @@ export function ScreensPage({ dashboardData }) {
                 label: "Group",
                 value: selectedGroup,
                 onChange: handleGroupChange,
+                icon: Filter,
                 options: groupOptions.map((group) => ({
                   value: group,
                   label: group === "all" ? "All groups" : group,
@@ -149,36 +154,18 @@ export function ScreensPage({ dashboardData }) {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="relative flex rounded-md border border-slate-200 bg-white p-0.5 shadow-sm overflow-hidden">
-            {/* Animated Active Pill Indicator */}
-            <div
-              className="absolute top-0.5 bottom-0.5 rounded-md bg-slate-900 transition-all duration-300 ease-in-out shadow-sm"
-              style={{
-                left: `calc(2px + ${viewMode === "grid" ? 0 : 1} * (100% - 4px) / 2)`,
-                width: `calc((100% - 4px) / 2)`,
-              }}
-            />
-            <button
-              onClick={() => setViewMode("grid")}
-              className={`relative z-10 rounded-md px-4 py-2 text-xs font-bold transition-colors ${
-                viewMode === "grid"
-                  ? "text-white"
-                  : "text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              Grid View
-            </button>
-            <button
-              onClick={() => setViewMode("table")}
-              className={`relative z-10 rounded-md px-4 py-2 text-xs font-bold transition-colors ${
-                viewMode === "table"
-                  ? "text-white"
-                  : "text-slate-500 hover:text-slate-900"
-              }`}
-            >
-              Table View
-            </button>
-          </div>
+          <SegmentedControl
+            options={[
+              { label: "Grid View", value: "grid", icon: <LayoutGrid size={14} strokeWidth={1.5} className="shrink-0" /> },
+              { label: "Table View", value: "table", icon: <Table size={14} strokeWidth={1.5} className="shrink-0" /> },
+            ]}
+            value={viewMode}
+            onChange={setViewMode}
+            mode="light"
+            size="md"
+            stretch={false}
+            iconization={true}
+          />
         </div>
       </div>
 

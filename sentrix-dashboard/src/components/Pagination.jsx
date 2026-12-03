@@ -5,6 +5,7 @@ import {
   MoreHorizontal,
   ChevronDown,
 } from "lucide-react";
+import { SelectDropdown } from "./SelectDropdown.jsx";
 
 /**
  * Sentrix Modern Pagination v2
@@ -93,21 +94,13 @@ export function Pagination({
             <span className="text-[10px] font-semibold tracking-tight text-slate-400">
               Show
             </span>
-            <div className="relative group">
-              <select
+            <div className="w-24">
+              <SelectDropdown
+                options={pageSizeOptions.map((opt) => ({ value: opt, label: String(opt) }))}
                 value={safePageSize}
-                onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="appearance-none rounded-md border border-slate-200 bg-white py-1.5 pl-3 pr-8 text-xs font-semibold text-slate-700 transition-all hover:border-slate-300 focus:border-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900 cursor-pointer"
-              >
-                {pageSizeOptions.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                size={14}
-                className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+                onChange={(val) => onPageSizeChange(Number(val))}
+                size="sm"
+                mode="light"
               />
             </div>
           </div>

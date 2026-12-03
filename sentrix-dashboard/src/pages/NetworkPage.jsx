@@ -17,6 +17,7 @@ import {
   ChevronDown,
   ShieldAlert,
   Users,
+  Activity,
 } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { Card } from "../components/Card.jsx";
@@ -26,6 +27,8 @@ import { BatchActionModal } from "../components/BatchActionModal.jsx";
 import { useToast } from "../components/ToastProvider.jsx";
 import { Pagination } from "../components/Pagination.jsx";
 import { usePaginationState } from "../hooks/usePaginationState.js";
+import { SearchFilterBar } from "../components/SearchFilterBar.jsx";
+import { SelectDropdown } from "../components/SelectDropdown.jsx";
 
 function formatTime(value) {
   if (!value) {
@@ -429,13 +432,13 @@ export function NetworkPage({
             <button
               type="button"
               onClick={handleStartScan}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/10 px-5 text-sm font-bold text-white shadow-sm backdrop-blur transition hover:bg-white/20 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white shadow-sm backdrop-blur transition hover:bg-white/20 disabled:cursor-wait disabled:opacity-60"
               disabled={scanLoading}
             >
               {scanLoading ? (
-                <LoaderCircle className="animate-spin" size={16} />
+                <LoaderCircle className="animate-spin" size={14} />
               ) : (
-                <RefreshCcw size={16} />
+                <RefreshCcw size={14} />
               )}
               <span>
                 {scanLoading
@@ -444,7 +447,7 @@ export function NetworkPage({
               </span>
             </button>
           ) : (
-            <span className="inline-flex h-11 items-center gap-2 rounded-md border border-white/10 bg-white/5 px-4 text-xs font-bold text-white/50 backdrop-blur-md">
+            <span className="inline-flex h-10 items-center gap-2 rounded-md border border-white/10 bg-white/5 px-3 text-xs font-semibold text-white/50 backdrop-blur-md">
               <ShieldAlert size={14} />
               View Only Mode
             </span>
@@ -452,30 +455,24 @@ export function NetworkPage({
         }
       >
         <div className="mt-4 flex flex-wrap items-center gap-3 text-xs font-semibold text-white/70">
-          <div className="relative">
-            <select
-              aria-label="Target Subnet"
-              data-testid="subnet-selector"
+          <div className="w-48">
+            <SelectDropdown
+              options={interfaces.map((iface) => ({
+                value: iface.subnet,
+                label: `${iface.name} (${iface.subnet}.0)`,
+              }))}
               value={targetSubnet}
-              onChange={(e) => {
+              onChange={(newSubnet) => {
                 if (!canDeploy) return;
-                const newSubnet = e.target.value;
                 setTargetSubnet(newSubnet);
                 onSetSubnet?.(newSubnet);
               }}
-              className={`h-10 w-48 appearance-none rounded-md border border-white/10 bg-white/5 pl-4 pr-10 text-white shadow-sm outline-none backdrop-blur-md transition ${
-                canDeploy ? "hover:bg-white/10 focus:border-white/30" : "cursor-not-allowed opacity-60"
-              }`}
+              placeholder="Select Interface"
               disabled={!canDeploy}
-            >
-              <option value="" disabled className="text-slate-900">Select Interface</option>
-              {interfaces.map((iface) => (
-                <option key={iface.address} value={iface.subnet} className="text-slate-900">
-                  {iface.name} ({iface.subnet}.0)
-                </option>
-              ))}
-            </select>
-            {canDeploy && <ChevronDown size={14} className="pointer-events-none absolute right-3 top-3.5 text-white/50" />}
+              mode="glass"
+              size="md"
+              icon={Router}
+            />
           </div>
         </div>
 
@@ -490,30 +487,28 @@ export function NetworkPage({
       <Card padding="6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 pb-5 mb-5">
           <div className="flex flex-wrap items-center gap-3 flex-1">
-            <div className="relative min-w-[240px]">
-              <input
-                type="text"
+            <div className="min-w-[280px] flex-1">
+              <SearchFilterBar
+                query={searchQuery}
+                onQueryChange={setSearchQuery}
                 placeholder="Search IP, MAC, hostname..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-slate-400"
+                filters={[
+                  {
+                    id: "status",
+                    label: "Status",
+                    value: statusFilter,
+                    onChange: setStatusFilter,
+                    icon: Activity,
+                    options: [
+                      { value: "all", label: "All Agent Statuses" },
+                      { value: "running", label: "Running" },
+                      { value: "no agent", label: "No Agent" },
+                      { value: "deploying", label: "Deploying" },
+                      { value: "updating", label: "Updating" },
+                    ],
+                  },
+                ]}
               />
-            </div>
-            <div className="relative">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="h-10 w-full appearance-none rounded-md border border-slate-200 bg-white pl-3 pr-8 text-xs font-semibold text-slate-600 outline-none transition-all duration-200 hover:border-slate-300 focus:border-slate-900 focus:ring-1 focus:ring-slate-900 cursor-pointer shadow-sm"
-              >
-                <option value="all">All Agent Statuses</option>
-                <option value="running">Running</option>
-                <option value="no agent">No Agent</option>
-                <option value="deploying">Deploying</option>
-                <option value="updating">Updating</option>
-              </select>
-              <div className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400">
-                <ChevronDown size={14} strokeWidth={1.5} />
-              </div>
             </div>
           </div>
 

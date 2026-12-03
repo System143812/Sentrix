@@ -43,6 +43,8 @@ import {
   ShieldBan,
 } from "lucide-react";
 import { SentrixLogoLoader } from "../components/SentrixLogo.jsx";
+import { SegmentedControl } from "../components/SegmentedControl.jsx";
+import { SelectDropdown } from "../components/SelectDropdown.jsx";
 import { Card } from "../components/Card.jsx";
 import { StatusBadge } from "../components/StatusBadge.jsx";
 import { ProgressBar } from "../components/ProgressBar.jsx";
@@ -781,68 +783,37 @@ function TimeRangeToolbar({
   setSelectedGroup,
   dark = false,
 }) {
+  const options = timeRanges.map((r) => ({
+    label: r.label,
+    value: r.key,
+    icon: <Clock3 size={14} strokeWidth={1.5} />
+  }));
+
   return (
     <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-      <div className={`relative flex items-center p-1 rounded-lg border shadow-sm w-full max-w-lg overflow-hidden ${dark ? "bg-white/5 border-white/10" : "bg-white border-slate-200"}`}>
-        {/* Animated Active Pill Indicator */}
-        <div
-          className={`absolute h-[calc(100%-8px)] rounded-md transition-all duration-300 ease-in-out shadow-sm ${dark ? "bg-white/25 border border-white/30 backdrop-blur-md" : "bg-slate-900"}`}
-          style={{
-            left: `calc(4px + ${timeRanges.findIndex((r) => r.key === rangeKey)} * (100% - 8px) / ${timeRanges.length})`,
-            width: `calc((100% - 8px) / ${timeRanges.length})`,
-          }}
-        />
-
-        {timeRanges.map((range) => {
-          const selected = rangeKey === range.key;
-          return (
-            <button
-              className={`relative z-10 flex-1 rounded-md px-3 py-2 text-xs font-bold transition-colors flex items-center justify-center gap-2 ${
-                selected
-                  ? "text-white"
-                  : dark ? "text-slate-400 hover:text-white" : "text-slate-500 hover:text-slate-900"
-              }`}
-              key={range.key}
-              onClick={() => setRangeKey(range.key)}
-              title={`Show ${range.label} analytics`}
-              type="button"
-            >
-              <Clock3 size={14} strokeWidth={1.5} />
-              <span className="text-[10px] font-bold tracking-tight whitespace-nowrap">
-                {range.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        options={options}
+        value={rangeKey}
+        onChange={setRangeKey}
+        mode={dark ? "glass" : "light"}
+        size="md"
+        stretch={false}
+        iconization={false}
+      />
 
       <div className="flex flex-wrap items-center gap-2 font-ui">
-        <div className="relative">
-          <select
-            className={`h-10 w-full appearance-none rounded-md border pl-9 pr-8 text-xs font-semibold outline-none transition-all duration-200 cursor-pointer shadow-sm ${
-              dark
-                ? "border-white/25 bg-white/10 text-white hover:bg-white/20 focus:border-white focus:ring-1 focus:ring-white"
-                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:border-slate-900 focus:ring-1 focus:ring-slate-900"
-            }`}
-            onChange={(event) => setSelectedGroup(event.target.value)}
-            title="Filter analytics by group"
+        <div className="w-44">
+          <SelectDropdown
+            options={[
+              { value: "all", label: "All Groups" },
+              ...groupOptions.map((group) => ({ value: group, label: group })),
+            ]}
             value={selectedGroup}
-          >
-            <option className="text-slate-900" value="all">
-              All Groups
-            </option>
-            {groupOptions.map((group) => (
-              <option className="text-slate-900" key={group} value={group}>
-                {group}
-              </option>
-            ))}
-          </select>
-          <div className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${dark ? "text-white/70" : "text-slate-400"}`}>
-            <Filter size={14} strokeWidth={2.5} />
-          </div>
-          <div className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 ${dark ? "text-white/70" : "text-slate-400"}`}>
-            <ChevronDown size={14} strokeWidth={1.5} />
-          </div>
+            onChange={setSelectedGroup}
+            icon={Filter}
+            mode={dark ? "glass" : "light"}
+            size="md"
+          />
         </div>
       </div>
     </div>

@@ -12,6 +12,7 @@ import {
   ShieldBan,
   CheckCircle2,
   Plus,
+  ShieldCheck,
 } from "lucide-react";
 import { io } from "socket.io-client";
 import { PageHeader } from "../components/PageHeader.jsx";
@@ -23,6 +24,8 @@ import { getApiUrl } from "../services/api.js";
 import { Pagination } from "../components/Pagination.jsx";
 import { usePaginationState } from "../hooks/usePaginationState.js";
 import { BlurOverlay } from "../components/BlurOverlay.jsx";
+import { SegmentedControl } from "../components/SegmentedControl.jsx";
+import { SelectDropdown } from "../components/SelectDropdown.jsx";
 
 const apiUrl = getApiUrl();
 
@@ -356,16 +359,17 @@ export function AuditPage({ user }) {
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
                   Identifier Type
                 </label>
-                <select
-                  className="w-full h-11 px-4 rounded-lg border border-slate-200 text-xs font-medium outline-none focus:border-slate-900 bg-white"
+                <SelectDropdown
+                  options={[
+                    { value: "ip", label: "IP Address" },
+                    { value: "mac", label: "MAC Address" },
+                  ]}
                   value={newWhitelist.type}
-                  onChange={(e) =>
-                    setNewWhitelist({ ...newWhitelist, type: e.target.value })
-                  }
-                >
-                  <option value="ip">IP Address</option>
-                  <option value="mac">MAC Address</option>
-                </select>
+                  onChange={(val) => setNewWhitelist({ ...newWhitelist, type: val })}
+                  size="lg"
+                  mode="light"
+                  icon={ShieldCheck}
+                />
               </div>
               <div>
                 <label className="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
@@ -694,22 +698,22 @@ export function AuditPage({ user }) {
               <button
                 type="button"
                 onClick={() => setIsAddingWhitelist(true)}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
               >
-                <Plus size={16} />
+                <Plus size={14} />
                 <span>Add Device</span>
               </button>
             )}
             <button
               type="button"
               onClick={activeTab === "logs" ? loadLogs : loadAuthority}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/10 px-5 text-sm font-semibold text-white shadow-sm backdrop-blur transition hover:bg-white/20 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-white/20 bg-white/10 px-4 text-xs font-semibold text-white shadow-sm backdrop-blur transition hover:bg-white/20 disabled:cursor-wait disabled:opacity-60"
               disabled={loading}
             >
               {loading ? (
-                <LoaderCircle className="animate-spin" size={16} />
+                <LoaderCircle className="animate-spin" size={14} />
               ) : (
-                <RefreshCcw size={16} />
+                <RefreshCcw size={14} />
               )}
               <span>{loading ? "Refreshing" : "Refresh"}</span>
             </button>
@@ -717,47 +721,38 @@ export function AuditPage({ user }) {
         }
       />
 
-      {/* Premium Slate Tab Navigation - Responsive & Substantial */}
-      {availableTabs.length > 1 && (
-        <div className="relative flex items-center p-1 rounded-lg border border-slate-200 overflow-hidden">
-          {/* Animated Active Pill Indicator */}
-          <div
-            className="absolute h-[calc(100%-8px)] rounded-md bg-slate-900 transition-all duration-300 ease-in-out shadow-sm"
-            style={{
-              left: `calc(8px + ${availableTabs.findIndex((t) => t.id === activeTab)} * (100% - 8px) / ${availableTabs.length})`,
-              width: `calc((100% - 8px) / ${availableTabs.length} - 8px)`,
-            }}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        {availableTabs.length > 1 && (
+          <SegmentedControl
+            options={availableTabs.map((t) => ({
+              label: t.label,
+              value: t.id,
+              icon: <t.icon size={14} strokeWidth={1.5} className="shrink-0" />,
+            }))}
+            value={activeTab}
+            onChange={setActiveTab}
+            mode="light"
+            size="md"
+            stretch={false}
+            iconization={true}
           />
+        )}
 
-          {availableTabs.map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`relative z-10 flex flex-1 items-center justify-center gap-2 h-9 px-3 rounded-md text-xs font-semibold tracking-tight transition-all duration-200 whitespace-nowrap ${
-                activeTab === tab.id
-                  ? "text-white"
-                  : "text-slate-500 hover:text-slate-800"
-              }`}
-            >
-              <tab.icon size={14} strokeWidth={1.5} className="shrink-0" />
-              <span className="hidden md:inline">{tab.label}</span>
-            </button>
-          ))}
+        <div className="flex-1 min-w-0">
+          <SearchFilterBar
+            count={
+              activeTab === "logs" ? filteredLogs.length : filteredAuthority.length
+            }
+            onQueryChange={setQuery}
+            placeholder={
+              activeTab === "logs"
+                ? "Search by user, action, target, IP, or MAC"
+                : "Search by label, identifier, or reason"
+            }
+            query={query}
+          />
         </div>
-      )}
-
-      <SearchFilterBar
-        count={
-          activeTab === "logs" ? filteredLogs.length : filteredAuthority.length
-        }
-        onQueryChange={setQuery}
-        placeholder={
-          activeTab === "logs"
-            ? "Search by user, action, target, IP, or MAC"
-            : "Search by label, identifier, or reason"
-        }
-        query={query}
-      />
+      </div>
 
       {activeTab === "logs" && (
         <DateFilterBar

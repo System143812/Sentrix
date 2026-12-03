@@ -5,6 +5,7 @@ import {
   Unplug,
   UserCircle,
   X,
+  Filter,
 } from "lucide-react";
 import { useMemo, useState, useEffect } from "react";
 import { DeviceTable } from "../components/DeviceTable.jsx";
@@ -210,6 +211,7 @@ export function HomePage({
               label: "Group",
               value: selectedGroup,
               onChange: setSelectedGroup,
+              icon: Filter,
               options: groupOptions.map((group) => ({
                 value: group,
                 label: group === "all" ? "All groups" : group,

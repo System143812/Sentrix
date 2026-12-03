@@ -9,12 +9,12 @@ function NavTooltip({ label }) {
 
 export function TabNav({ tabs, activeTab, onSelect }) {
   const totalTabs = tabs.length;
-  const activeIndex = tabs.findIndex(t => t.id === activeTab);
+  const activeIndex = tabs.findIndex((t) => t.id === activeTab);
 
   return (
-    <nav className="relative flex w-full max-w-sm snap-x items-center p-1 rounded-lg border border-slate-200 overflow-hidden lg:flex-wrap lg:overflow-visible">
+    <nav className="relative flex w-full max-w-sm snap-x items-center p-1 rounded-lg overflow-hidden lg:flex-wrap lg:overflow-visible">
       {/* Animated Active Pill Indicator */}
-      <div 
+      <div
         className="absolute h-[calc(100%-8px)] rounded-md bg-slate-900 transition-all duration-300 ease-in-out shadow-sm"
         style={{
           left: `calc(8px + ${activeIndex} * (100% - 8px) / ${totalTabs})`,
@@ -27,7 +27,10 @@ export function TabNav({ tabs, activeTab, onSelect }) {
         const active = activeTab === tab.id;
 
         return (
-          <div className="relative group flex-1 shrink-0 snap-start" key={tab.id}>
+          <div
+            className="relative group flex-1 shrink-0 snap-start"
+            key={tab.id}
+          >
             <button
               type="button"
               onClick={(event) => {

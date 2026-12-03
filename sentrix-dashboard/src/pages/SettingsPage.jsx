@@ -622,12 +622,21 @@ export function SettingsPage({
 
           {isNetworkAdmin ? (
             <form className="grid gap-3" onSubmit={handleSaveGroup}>
-              <FormInput
-                onChange={(event) => setGroupName(event.target.value)}
-                placeholder="CL1 or Room303"
-                value={groupName}
-                required
-              />
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Group Name</span>
+                  <span className={`text-[10px] font-bold ${groupName.length > 13 ? 'text-amber-500' : 'text-slate-400'}`}>
+                    {groupName.length} / 15
+                  </span>
+                </div>
+                <FormInput
+                  onChange={(event) => setGroupName(event.target.value)}
+                  placeholder="CL1 or Room303"
+                  value={groupName}
+                  maxLength={15}
+                  required
+                />
+              </div>
               <FormInput
                 onChange={(event) => setGroupDescription(event.target.value)}
                 placeholder="Optional description"

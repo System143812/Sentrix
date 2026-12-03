@@ -1,6 +1,7 @@
-import { Usb } from "lucide-react";
+import { Usb, Archive } from "lucide-react";
 import { useState, useEffect } from "react";
 import { DateFilterBar } from "../DateFilterBar.jsx";
+import { SegmentedControl } from "../SegmentedControl.jsx";
 import { useTelemetryInterval } from "../../hooks/useTelemetryInterval.js";
 import * as clientApi from "../../services/clientApi.js";
 
@@ -111,29 +112,19 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
 
       <div className="grid gap-6 lg:grid-cols-2 min-w-0 items-stretch">
         <div className="flex flex-col min-w-0">
-          <div className="mb-4 flex rounded-md border border-slate-200 bg-white p-0.5 shadow-sm w-fit">
-            {[
-              { id: "active", label: "Active", count: activeInventory.length },
-              {
-                id: "archived",
-                label: "Archived",
-                count: archivedInventory.length,
-              },
-            ].map((item) => (
-              <button
-                className={`rounded-md px-3 py-2 text-xs font-bold transition flex items-center gap-1.5 ${
-                  statusView === item.id
-                    ? "bg-slate-900 text-white shadow-sm"
-                    : "text-slate-500 hover:text-slate-900"
-                }`}
-                key={item.id}
-                onClick={() => setStatusView(item.id)}
-                type="button"
-              >
-                <span>{item.label}</span>
-                <span className="tabular-nums opacity-80">({item.count})</span>
-              </button>
-            ))}
+          <div className="mb-4">
+            <SegmentedControl
+              options={[
+                { label: `Active (${activeInventory.length})`, value: "active", icon: <Usb size={14} strokeWidth={1.5} className="shrink-0" /> },
+                { label: `Archived (${archivedInventory.length})`, value: "archived", icon: <Archive size={14} strokeWidth={1.5} className="shrink-0" /> },
+              ]}
+              value={statusView}
+              onChange={setStatusView}
+              mode="light"
+              size="md"
+              stretch={false}
+              iconization={true}
+            />
           </div>
           <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 font-ui px-1">
             Inventory State

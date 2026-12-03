@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useLayoutEffect, useRef, useEffect, useMemo, useState } from "react";
 import { SearchFilterBar } from "../SearchFilterBar.jsx";
+import { SegmentedControl } from "../SegmentedControl.jsx";
 import { useTelemetryInterval } from "../../hooks/useTelemetryInterval.js";
 import { DetailLoader, DetailRefreshOverlay } from "../DetailLoader.jsx";
 import * as clientApi from "../../services/clientApi.js";
@@ -273,32 +274,18 @@ export function ActivityMonitor({ connections, history, error }) {
           </div>
         </div>
 
-        <div className="relative flex w-24 items-center p-1 rounded-lg border border-slate-200 overflow-hidden shadow-sm">
-          {/* Animated Active Pill Indicator */}
-          <div 
-            className="absolute h-[calc(100%-8px)] w-9 rounded-md bg-slate-900 transition-all duration-300 ease-in-out shadow-sm"
-            style={{
-              left: showHistory ? 'calc(50% + 4px)' : '8px',
-              width: 'calc(50% - 12px)',
-            }}
-          />
-          <button
-            onClick={() => setShowHistory(false)}
-            className={`relative z-10 flex flex-1 h-9 items-center justify-center rounded-md transition-colors duration-300 ${!showHistory ? "text-white" : "text-slate-400 hover:text-slate-800"}`}
-            title="Show Active Connections"
-            type="button"
-          >
-            <Globe2 size={16} strokeWidth={1.5} />
-          </button>
-          <button
-            onClick={() => setShowHistory(true)}
-            className={`relative z-10 flex flex-1 h-9 items-center justify-center rounded-md transition-colors duration-300 ${showHistory ? "text-white" : "text-slate-400 hover:text-slate-800"}`}
-            title="Show Traffic History"
-            type="button"
-          >
-            <History size={16} strokeWidth={1.5} />
-          </button>
-        </div>
+        <SegmentedControl
+          options={[
+            { label: "Active", value: false, icon: <Globe2 size={14} strokeWidth={1.5} className="shrink-0" /> },
+            { label: "History", value: true, icon: <History size={14} strokeWidth={1.5} className="shrink-0" /> },
+          ]}
+          value={showHistory}
+          onChange={setShowHistory}
+          mode="light"
+          size="md"
+          stretch={false}
+          iconization={true}
+        />
       </div>
 
       <SearchFilterBar
