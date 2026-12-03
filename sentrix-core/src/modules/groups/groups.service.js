@@ -9,6 +9,9 @@ function assertGroupName(name) {
   if (!name) {
     throw new Error("Group name is required.");
   }
+  if (name.length > 15) {
+    throw new Error("Group name cannot exceed 15 characters.");
+  }
 }
 
 export async function getAllGroups() {

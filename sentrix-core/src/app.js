@@ -149,55 +149,79 @@ function createApp() {
       if (path === "/health" || path === "/api/health") {
         return res.send(`
           <!DOCTYPE html>
-          <html>
+          <html lang="en">
             <head>
-              <title>Sentrix | Authorized</title>
+              <title>Sentrix | Connection Authorized</title>
               <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+              <link rel="preconnect" href="https://fonts.googleapis.com">
+              <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+              <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
               <style>
-                * { box-sizing: border-box; }
-                body { 
-                  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-                  display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; 
-                  background: #f8fafc; color: #0f172a; text-align: center;
-                  padding: 24px;
+                :root {
+                  --ink: #172033;
+                  --line: #d9e1ee;
+                  --mist: #f5f7fb;
+                  --ocean: #0f766e;
+                  --slate-500: #64748b;
+                  --slate-700: #334155;
+                  --slate-900: #0f172a;
+                  --white: #ffffff;
+                  --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
                 }
-                .card { 
-                  background: white; padding: 3rem 2rem; border: 1px solid #e2e8f0;
-                  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08); 
-                  max-width: 380px; width: 100%; border-radius: 2.5rem;
-                  animation: slideUp 0.5s ease-out;
+                * { box-sizing: border-box; }
+                body {
+                  font-family: var(--font-ui);
+                  display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0;
+                  background: var(--mist); color: var(--ink); text-align: center;
+                  padding: 24px;
+                  -webkit-font-smoothing: antialiased;
+                }
+                .wrapper {
+                  display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+                  max-width: 400px; width: 100%;
+                }
+                .card {
+                  background: var(--white); padding: 3rem 2.5rem; border: 1px solid var(--line);
+                  box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.08);
+                  width: 100%; border-radius: 1rem;
+                  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
                 }
                 @keyframes slideUp {
-                  from { opacity: 0; transform: translateY(20px); }
+                  from { opacity: 0; transform: translateY(16px); }
                   to { opacity: 1; transform: translateY(0); }
                 }
-                .icon { color: #059669; margin-bottom: 2rem; }
-                h1 { font-size: 1.75rem; margin: 0 0 1rem 0; font-weight: 800; letter-spacing: -0.025em; }
-                p { font-size: 0.95rem; color: #64748b; line-height: 1.7; margin: 0; }
-                .status-badge {
-                  display: inline-block;
-                  padding: 0.6rem 1.25rem;
-                  background: #f0fdf4;
-                  color: #166534;
-                  border-radius: 2rem;
-                  font-size: 0.75rem;
-                  font-weight: 700;
-                  text-transform: uppercase;
-                  letter-spacing: 0.05em;
-                  margin-top: 2.5rem;
-                  border: 1px solid #dcfce7;
+                h1 { font-size: 1.5rem; margin: 0 0 0.625rem 0; font-weight: 800; letter-spacing: -0.02em; color: var(--slate-900); }
+                .icon {
+                  display: inline-grid; place-items: center; width: 56px; height: 56px;
+                  border-radius: 50%; background: #f0fdf4; color: var(--ocean);
+                  border: 1px solid #dcfce7; margin: 0 0 1.25rem 0;
                 }
+                p { font-size: 0.9375rem; color: var(--slate-500); line-height: 1.6; margin: 0; }
+                .card-footer-link {
+                  display: inline-flex; align-items: center; gap: 0.5rem;
+                  font-size: 0.875rem; font-weight: 600; color: var(--slate-700);
+                  text-decoration: none; transition: color 160ms ease;
+                  margin-top: 1.5rem;
+                }
+                .card-footer-link span {
+                  display: inline-block;
+                  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+                }
+                .card-footer-link:hover { color: var(--ocean); }
+                .card-footer-link:hover span { transform: translateX(-4px); }
               </style>
             </head>
             <body>
-              <div class="card">
-                <div class="icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
-                </div>
-                <h1>Ready to go!</h1>
-                <p>Connection authorized. You can now close this tab and return to the Sentrix Dashboard to sign in.</p>
-                <div class="status-badge">
-                  Connection Verified
+              <div class="wrapper">
+                <div class="card">
+                  <div class="icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                  </div>
+                  <h1>Ready to go!</h1>
+                  <p>Connection authorized successfully. You can now access the Sentrix Dashboard over your secure local network.</p>
+                  <div>
+                    <a href="/" class="card-footer-link"><span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></span> Go back to Dashboard</a>
+                  </div>
                 </div>
               </div>
             </body>
