@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { X, Camera, Maximize2, Minimize2, AlertCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import { io } from "socket.io-client";
 import { getApiUrl, getAuthToken } from "../services/api.js";
+import { SelectDropdown } from "./SelectDropdown.jsx";
 
 export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClose }) {
   const canvasRef = useRef(null);
@@ -346,36 +347,32 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
             <div className="flex flex-wrap items-center justify-center gap-4">
               <div className="flex items-center gap-2">
                 <span className="text-slate-400 font-bold uppercase text-[10px]">FPS:</span>
-                <select
-                  value={fps}
-                  onChange={(e) => handleUpdateSettings(Number(e.target.value), quality)}
-                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold rounded-md px-2.5 py-1 outline-none focus:border-slate-500 cursor-pointer"
-                >
-                  {[1, 2, 5, 10].map((f) => (
-                    <option key={f} value={f}>
-                      {f} FPS
-                    </option>
-                  ))}
-                </select>
+                <div className="w-24">
+                  <SelectDropdown
+                    options={[1, 2, 5, 10].map((f) => ({ value: f, label: `${f} FPS` }))}
+                    value={fps}
+                    onChange={(val) => handleUpdateSettings(Number(val), quality)}
+                    size="sm"
+                    mode="dark"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center gap-2">
                 <span className="text-slate-400 font-bold uppercase text-[10px]">Resolution:</span>
-                <select
-                  value={quality}
-                  onChange={(e) => handleUpdateSettings(fps, Number(e.target.value))}
-                  className="bg-slate-800 border border-slate-700 text-slate-200 text-xs font-semibold rounded-md px-2.5 py-1 outline-none focus:border-slate-500 cursor-pointer"
-                >
-                  {[
-                    { label: "480p", value: 480 },
-                    { label: "720p", value: 720 },
-                    { label: "1080p", value: 1080 }
-                  ].map((res) => (
-                    <option key={res.value} value={res.value}>
-                      {res.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="w-28">
+                  <SelectDropdown
+                    options={[
+                      { label: "480p", value: 480 },
+                      { label: "720p", value: 720 },
+                      { label: "1080p", value: 1080 }
+                    ]}
+                    value={quality}
+                    onChange={(val) => handleUpdateSettings(fps, Number(val))}
+                    size="sm"
+                    mode="dark"
+                  />
+                </div>
               </div>
 
               {/* Snapshot and Fullscreen buttons to the right of Resolution */}

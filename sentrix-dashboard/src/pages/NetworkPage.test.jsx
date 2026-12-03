@@ -72,7 +72,7 @@ describe("NetworkPage", () => {
       </ToastProvider>,
     );
 
-    fireEvent.change(screen.getByRole("combobox", { name: /target subnet/i }), {
+    fireEvent.change(screen.getByRole("combobox", { name: /select interface/i }), {
       target: { value: "192.168.2" },
     });
 
