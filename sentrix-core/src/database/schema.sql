@@ -2,7 +2,7 @@
 
 CREATE TABLE IF NOT EXISTS client_groups (
   id CHAR(36) PRIMARY KEY,
-  name VARCHAR(100) NOT NULL UNIQUE,
+  name VARCHAR(15) NOT NULL UNIQUE,
   description TEXT,
   created_at BIGINT NOT NULL,
   updated_at BIGINT NOT NULL
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS clients (
   mac VARCHAR(17),
   os VARCHAR(255),
   device_type VARCHAR(100),
-  client_group VARCHAR(255) NOT NULL DEFAULT 'Unassigned',
+  client_group VARCHAR(15) NOT NULL DEFAULT 'Unassigned',
   status ENUM('online', 'offline', 'idle') NOT NULL DEFAULT 'offline',
   metrics JSON NOT NULL,
   details JSON NOT NULL,
