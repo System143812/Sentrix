@@ -4,6 +4,7 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 import express from "express";
+import { get404Html } from "../middlewares/error.middleware.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,6 +22,7 @@ export function handleViteProxy(req, res, next) {
     url.startsWith("/api") ||
     url.startsWith("/health") ||
     url.startsWith("/trust") ||
+    url.startsWith("/404") ||
     url.startsWith("/socket.io")
   ) {
     return next();
@@ -53,11 +55,16 @@ export function handleViteProxy(req, res, next) {
         return res.status(404).send("Not Found");
       }
 
-      // SPA fallback
-      const indexPath = path.join(resolvedDistPath, "index.html");
-      if (fs.existsSync(indexPath)) {
-        return res.sendFile(indexPath);
+      // SPA fallback for valid app routes / dashboard
+      if (pathname === "/" || pathname === "/index.html" || pathname.startsWith("/dashboard")) {
+        const indexPath = path.join(resolvedDistPath, "index.html");
+        if (fs.existsSync(indexPath)) {
+          return res.sendFile(indexPath);
+        }
       }
+
+      // Otherwise serve branded 404 page for unknown random routes (e.g. /hjkhhjghghj)
+      return res.status(404).send(get404Html());
     }
   }
 

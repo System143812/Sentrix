@@ -9,6 +9,7 @@ import settingsRouter from "../modules/settings/settings.route.js";
 import filesRouter from "../modules/files/files.route.js";
 import trustRouter from "../modules/trust/trust.route.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { get404Html } from "../middlewares/error.middleware.js";
 import express from "express";
 
 const router = express.Router();
@@ -22,6 +23,9 @@ function sendHealth(req, res) {
 
 router.get("/health", sendHealth);
 router.get("/api/health", sendHealth);
+router.get("/404", (req, res) => {
+  res.status(404).send(get404Html());
+});
 
 router.use("/api/trust", trustRouter);
 router.use("/trust", trustRouter);
@@ -34,5 +38,14 @@ router.use("/api/settings", authenticate, settingsRouter);
 router.use("/api/files", filesRouter);
 router.use("/api/users", userRouter);
 router.use("/api/groups", groupRouter);
+
+router.use((req, res, next) => {
+  if (req.path.startsWith("/api")) {
+    const error = new Error(`Route not found: ${req.originalUrl}`);
+    error.statusCode = 404;
+    return next(error);
+  }
+  next();
+});
 
 export default router;
