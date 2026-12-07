@@ -49,18 +49,18 @@ describe('DevicesPage', () => {
     expect(screen.queryByText('PC-2')).not.toBeInTheDocument();
   });
 
-  it('filters devices by group', () => {
+  it('filters devices by group', async () => {
     render(
       <ToastProvider>
         <DevicesPage dashboardData={mockDashboardData} />
       </ToastProvider>
     );
-    
+
     // The group filter is a select/dropdown in SearchFilterBar
-    // Based on the code: options: groupOptions.map(...)
     const groupSelect = screen.getByRole('combobox');
-    fireEvent.change(groupSelect, { target: { value: 'Lab A' } });
-    
+    fireEvent.click(groupSelect);
+    fireEvent.click(await screen.findByText('Lab A'));
+
     expect(screen.getByText('PC-1')).toBeInTheDocument();
     expect(screen.queryByText('PC-2')).not.toBeInTheDocument();
   });
