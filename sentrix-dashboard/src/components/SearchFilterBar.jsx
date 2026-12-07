@@ -57,7 +57,7 @@ export function SearchFilterBar({
       <div className="relative group w-full sm:flex-1 sm:min-w-[280px] min-w-0">
         {showIcon && (
           <Search
-            className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 transition-colors z-10 ${currentMode.icon}`}
+            className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 transition-colors ${currentMode.icon}`}
             size={size === "sm" ? 14 : 16}
             strokeWidth={1.5}
           />

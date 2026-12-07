@@ -196,7 +196,7 @@ function UserDropdown({ user, loading, refresh, onLogout }) {
           e.stopPropagation();
           setDropdownOpen((prev) => !prev);
         }}
-        className={`flex h-9 items-center gap-2 rounded-lg border px-3 shadow-sm transition-all active:scale-95 ${
+        className={`flex h-9 items-center gap-2 rounded-md border px-3 shadow-sm transition-all active:scale-95 ${
           dropdownOpen
             ? "border-slate-900 bg-slate-50 text-slate-900"
             : "border-slate-200 bg-white text-slate-500 hover:border-slate-900 hover:text-slate-900"
@@ -221,7 +221,7 @@ function UserDropdown({ user, loading, refresh, onLogout }) {
             : "invisible scale-95 opacity-0 pointer-events-none"
         }`}
       >
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white p-2 shadow-sm ring-1 ring-slate-900/5">
+        <div className="overflow-hidden rounded-md border border-slate-200 bg-white p-2 shadow-sm ring-1 ring-slate-900/5">
           <div className="mb-2 border-b border-slate-50 bg-slate-50/30 px-3 py-2">
             <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
               {user.username ? `@${user.username}` : "Authenticated as"}
@@ -232,7 +232,7 @@ function UserDropdown({ user, loading, refresh, onLogout }) {
           </div>
 
           <button
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[10px] font-bold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[10px] font-bold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -258,7 +258,7 @@ function UserDropdown({ user, loading, refresh, onLogout }) {
           <div className="my-1 border-t border-slate-50" />
 
           <button
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[10px] font-bold text-rose-600 transition hover:bg-rose-50"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[10px] font-bold text-rose-600 transition hover:bg-rose-50"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -332,7 +332,7 @@ export function DashboardShell({
 
   return (
     <main className="min-h-screen bg-mist text-ink">
-      <div className="sticky top-0 z-[1000] border-b border-line bg-white/95 shadow-sm backdrop-blur-md">
+      <div className="sticky top-0 z-50 border-b border-line bg-white/95 shadow-sm backdrop-blur-md">
         <div className="mx-auto w-full max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
           {/* Desktop Layout: Single Row */}
           <header className="hidden items-center justify-between gap-6 md:flex">

@@ -281,7 +281,7 @@ export function DeviceTable({
                 key={device.id}
               >
                 <div
-                  className="group flex cursor-pointer flex-col gap-5 px-4 py-6 sm:px-6 xl:grid xl:grid-cols-[48px_minmax(160px,1fr)_minmax(130px,0.8fr)_minmax(240px,1.3fr)_minmax(180px,0.9fr)_100px_auto] xl:items-start xl:gap-8 xl:py-5 transition-all duration-200 hover:bg-slate-100/80 hover:scale-[0.998] hover:shadow-sm"
+                  className="group flex cursor-pointer flex-col gap-5 px-4 py-6 sm:px-6 xl:grid xl:grid-cols-[48px_minmax(160px,1fr)_minmax(130px,0.8fr)_minmax(240px,1.3fr)_minmax(180px,0.9fr)_100px_auto] xl:items-start xl:gap-8 xl:py-5 transition-all duration-200 hover:bg-slate-100/80 hover:shadow-sm"
                   onClick={() => setExpandedId(expanded ? null : device.id)}
                 >
                   <div className="flex items-center justify-between xl:block">

@@ -14,13 +14,13 @@ export function PageHeader({
   return (
     <Card
       padding="0"
-      className={`relative overflow-hidden shadow-sm transition-all duration-300 ${
+      className={`relative overflow-visible shadow-sm transition-all duration-300 ${
         backgroundImage ? "border-none bg-slate-900" : ""
       }`}
     >
       {backgroundImage ? (
         <div
-          className="absolute inset-0 z-0 bg-cover bg-center transition-transform duration-700 hover:scale-[1.02]"
+          className="absolute inset-0 z-0 rounded-md overflow-hidden bg-cover bg-center transition-transform duration-700 hover:scale-[1.02]"
           style={{
             backgroundImage: `linear-gradient(to bottom right, rgba(2, 6, 23, 0.9), rgba(15, 23, 42, 0.75)), url("${backgroundImage}")`,
           }}
