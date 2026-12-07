@@ -56,7 +56,7 @@ describe("NetworkPage", () => {
     expect(onScan).toHaveBeenCalled();
   });
 
-  it("calls onSetSubnet when the subnet selector changes", () => {
+  it("calls onSetSubnet when the subnet selector changes", async () => {
     const onSetSubnet = vi.fn();
     render(
       <ToastProvider>
@@ -72,9 +72,8 @@ describe("NetworkPage", () => {
       </ToastProvider>,
     );
 
-    fireEvent.change(screen.getByRole("combobox", { name: /select interface/i }), {
-      target: { value: "192.168.2" },
-    });
+    fireEvent.click(screen.getByRole("combobox", { name: /select interface/i }));
+    fireEvent.click(await screen.findByText(/192.168.2/i));
 
     expect(onSetSubnet).toHaveBeenCalledWith("192.168.2");
   });
