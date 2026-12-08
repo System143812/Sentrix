@@ -5,7 +5,6 @@ import {
   Clock,
   Eraser,
   MessageSquare,
-  ChevronDown,
   Settings,
   Loader2,
   CheckCircle2,
@@ -13,6 +12,7 @@ import {
 } from "lucide-react";
 import * as settingsApi from "../services/settingsApi.js";
 import { useToast } from "./ToastProvider.jsx";
+import { ExpandButton } from "./ExpandButton.jsx";
 
 export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
   const [enabledIds, setEnabledIds] = useState([]);
@@ -39,7 +39,7 @@ export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
     try {
       const [utilData, stagingData] = await Promise.all([
         settingsApi.getUtilityConfig(),
-        settingsApi.getStagingSettings()
+        settingsApi.getStagingSettings(),
       ]);
       setEnabledIds(utilData.enabledIds || []);
       setMaxStagedFileSizeMb(stagingData.maxStagedFileSizeMb || 200);
@@ -142,16 +142,11 @@ export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
       {/* Header */}
       <header className="flex min-h-20 items-center border-b border-line px-6 py-4 sm:px-12 bg-white/50">
         <div className="flex items-center gap-6">
-          <button
+          <ExpandButton
+            isExpanded={true}
             onClick={handleClose}
-            className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 transition hover:bg-slate-200 hover:text-ink"
-            title="Close Drawer"
-          >
-            <ChevronDown
-              size={20}
-              className="transition group-hover:translate-y-0.5"
-            />
-          </button>
+            title="Collapse / Close Drawer"
+          />
 
           <div className="min-w-0">
             <h2 className="text-lg font-bold text-ink tracking-tight sm:text-xl">
@@ -159,7 +154,9 @@ export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
             </h2>
             <div className="mt-0.5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
               <Zap size={10} className="text-emerald-500" />
-              <span>Configure Remote Control Quick Tools & Large File Streaming</span>
+              <span>
+                Configure Remote Control Quick Tools & Large File Streaming
+              </span>
             </div>
           </div>
         </div>
@@ -178,9 +175,9 @@ export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
           ) : (
             <div className="grid gap-8">
               {/* Staging Limit Config Card */}
-              <div className="rounded-lg border border-line bg-white p-6 shadow-sm">
+              <div className="rounded-md border border-line bg-white p-6 shadow-sm">
                 <div className="flex items-start gap-4">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-blue-100 bg-blue-50 text-blue-600 shadow-sm">
+                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-md border border-blue-100 bg-blue-50 text-blue-600 shadow-sm">
                     <FolderOpen size={24} />
                   </span>
                   <div className="flex-1">
@@ -188,23 +185,32 @@ export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
                       Large File HTTP Staging Limit
                     </h3>
                     <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                      Configure the maximum file size (in MB) allowed for HTTP staged transfers (e.g. massive PPTs and lab video bundles). Files larger than this will be rejected by the server staging endpoint.
+                      Configure the maximum file size (in MB) allowed for HTTP
+                      staged transfers (e.g. massive PPTs and lab video
+                      bundles). Files larger than this will be rejected by the
+                      server staging endpoint.
                     </p>
                     <div className="mt-4 flex items-center gap-3">
-                      <div className="flex items-center gap-2 rounded-lg bg-slate-100 p-1.5 ring-1 ring-slate-200">
+                      <div className="flex items-center gap-2 rounded-md bg-slate-100 p-1.5 ring-1 ring-slate-200">
                         <input
                           type="number"
                           min="10"
                           max="2000"
                           value={maxStagedFileSizeMb}
-                          onChange={(e) => handleStagingSizeChange(e.target.value)}
+                          onChange={(e) =>
+                            handleStagingSizeChange(e.target.value)
+                          }
                           disabled={!isNetworkAdmin}
                           className="w-20 bg-transparent px-2 text-center text-sm font-bold text-ink outline-none disabled:cursor-not-allowed"
                         />
-                        <span className="pr-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">MB</span>
+                        <span className="pr-3 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                          MB
+                        </span>
                       </div>
                       {!isNetworkAdmin && (
-                        <span className="text-xs font-medium text-amber-600">Requires Network Admin role to modify.</span>
+                        <span className="text-xs font-medium text-amber-600">
+                          Requires Network Admin role to modify.
+                        </span>
                       )}
                     </div>
                   </div>
@@ -212,7 +218,7 @@ export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
               </div>
 
               {/* Intro Card */}
-              <div className="rounded-lg border border-line bg-white p-6 shadow-sm">
+              <div className="rounded-md border border-line bg-white p-6 shadow-sm">
                 <h3 className="flex items-center gap-2 text-sm font-bold text-ink uppercase tracking-wider">
                   <Settings size={16} className="text-blue-500" />
                   Dashboard Customization
@@ -235,7 +241,7 @@ export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
                     <div
                       key={util.id}
                       onClick={() => handleToggle(util.id)}
-                      className={`group flex cursor-pointer items-center justify-between rounded-lg border p-4 transition-all ${
+                      className={`group flex cursor-pointer items-center justify-between rounded-md border p-4 transition-all ${
                         isEnabled
                           ? "border-line bg-white shadow-sm hover:border-slate-300"
                           : "border-slate-100 bg-slate-50/50 opacity-60 hover:opacity-100 hover:bg-white hover:border-line"
@@ -243,7 +249,7 @@ export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
                     >
                       <div className="flex items-center gap-4">
                         <span
-                          className={`grid h-12 w-12 place-items-center rounded-lg border border-slate-100 bg-slate-50 shadow-sm transition-colors ${isEnabled ? iconColors[util.tone] : "text-slate-400"}`}
+                          className={`grid h-12 w-12 place-items-center rounded-md border border-slate-100 bg-slate-50 shadow-sm transition-colors ${isEnabled ? iconColors[util.tone] : "text-slate-400"}`}
                         >
                           <Icon size={24} strokeWidth={2} />
                         </span>
@@ -275,12 +281,6 @@ export function AdminUtilityConfigOverlay({ isOpen, onClose, isNetworkAdmin }) {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-line bg-white/50 p-6 sm:px-12">
-        <div className="mx-auto flex max-w-3xl items-center justify-center text-[10px] font-bold uppercase tracking-widest text-slate-400">
-          <span>Sentrix Utility Relay v1.4</span>
-        </div>
-      </footer>
     </div>
   );
 }

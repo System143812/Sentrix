@@ -97,7 +97,7 @@ export function inferPeripherals(peripherals = {}, usbDevices = []) {
 
 export function DetailItem({ label, value }) {
   return (
-    <div className="min-w-0 rounded-lg border border-slate-200/60 bg-white px-3 py-2.5 shadow-sm ring-1 ring-slate-100/60 transition hover:border-slate-200">
+    <div className="min-w-0 rounded-md border border-slate-200/60 bg-white px-3 py-2.5 shadow-sm ring-1 ring-slate-100/60 transition hover:border-slate-200">
       <dt className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
         {label}
       </dt>
@@ -110,7 +110,7 @@ export function DetailItem({ label, value }) {
 
 export function ListItem({ title, detail }) {
   return (
-    <div className="min-w-0 rounded-lg border border-slate-200/60 bg-white px-3 py-2.5 shadow-sm ring-1 ring-slate-100/60 transition hover:bg-slate-50/60">
+    <div className="min-w-0 rounded-md border border-slate-200/60 bg-white px-3 py-2.5 shadow-sm ring-1 ring-slate-100/60 transition hover:bg-slate-50/60">
       <p className="break-words text-sm font-semibold text-slate-800">
         {title || "Unknown"}
       </p>
@@ -122,7 +122,6 @@ export function ListItem({ title, detail }) {
     </div>
   );
 }
-
 
 export function SpecificationView({
   device,
@@ -155,7 +154,7 @@ export function SpecificationView({
   return (
     <div className="device-detail-view">
       <div className="grid gap-4 xl:grid-cols-3">
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <Monitor size={15} strokeWidth={2.5} />
             Device Info
@@ -163,7 +162,10 @@ export function SpecificationView({
           <dl className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
             <DetailItem label="Hostname" value={device.hostname} />
             <DetailItem label="OS" value={device.os} />
-            <DetailItem label="Agent Version" value={device.agentVersion ? `v${device.agentVersion}` : "v1.0.0"} />
+            <DetailItem
+              label="Agent Version"
+              value={device.agentVersion ? `v${device.agentVersion}` : "v1.0.0"}
+            />
             <DetailItem label="IP Address" value={device.ip} />
             <DetailItem label="MAC Address" value={device.mac} />
             <DetailItem label="Group" value={device.group} />
@@ -175,7 +177,7 @@ export function SpecificationView({
           </dl>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <Cpu size={15} strokeWidth={2.5} />
             Other Specs
@@ -196,7 +198,7 @@ export function SpecificationView({
           </dl>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <Usb size={15} strokeWidth={2.5} />
             Peripherals
@@ -225,7 +227,7 @@ export function SpecificationView({
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <Thermometer size={15} strokeWidth={2.5} />
             Temperature
@@ -250,7 +252,7 @@ export function SpecificationView({
           </dl>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <Network size={15} strokeWidth={2.5} />
             Network Metrics
@@ -282,7 +284,7 @@ export function SpecificationView({
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <MonitorDot size={15} strokeWidth={2.5} />
             Graphics
@@ -302,7 +304,7 @@ export function SpecificationView({
           </div>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <HardDrive size={15} strokeWidth={2.5} />
             Disks
@@ -324,7 +326,7 @@ export function SpecificationView({
           </div>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <Usb size={15} strokeWidth={2.5} />
             USB Devices
@@ -346,7 +348,7 @@ export function SpecificationView({
       </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <Globe2 size={15} strokeWidth={2.5} />
             Network Adapters
@@ -368,7 +370,7 @@ export function SpecificationView({
           </div>
         </section>
 
-        <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
+        <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 shadow-inner">
           <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
             <Monitor size={15} strokeWidth={2.5} />
             Displays
@@ -390,7 +392,6 @@ export function SpecificationView({
           </div>
         </section>
       </div>
-
     </div>
   );
 }

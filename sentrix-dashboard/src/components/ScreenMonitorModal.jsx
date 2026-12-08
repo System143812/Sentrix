@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { X, Camera, Maximize2, Minimize2, AlertCircle, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  X,
+  Camera,
+  Maximize2,
+  Minimize2,
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { io } from "socket.io-client";
 import { getApiUrl, getAuthToken } from "../services/api.js";
 import { SelectDropdown } from "./SelectDropdown.jsx";
 
-export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClose }) {
+export function ScreenMonitorModal({
+  device,
+  devices = [],
+  onSelectDevice,
+  onClose,
+}) {
   const canvasRef = useRef(null);
   const socketRef = useRef(null);
   const [fps, setFps] = useState(2);
@@ -16,9 +29,12 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
   const [showControls, setShowControls] = useState(true);
   const hideTimerRef = useRef(null);
 
-  const currentIndex = devices ? devices.findIndex((d) => d.id === device.id) : -1;
+  const currentIndex = devices
+    ? devices.findIndex((d) => d.id === device.id)
+    : -1;
   const hasPrev = currentIndex > 0;
-  const hasNext = devices && currentIndex >= 0 && currentIndex < devices.length - 1;
+  const hasNext =
+    devices && currentIndex >= 0 && currentIndex < devices.length - 1;
 
   const handlePrev = () => {
     if (hasPrev && onSelectDevice) {
@@ -41,7 +57,8 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
       }
     }
     document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () => document.removeEventListener("fullscreenchange", onFullscreenChange);
+    return () =>
+      document.removeEventListener("fullscreenchange", onFullscreenChange);
   }, []);
 
   const handleMouseMove = () => {
@@ -92,14 +109,18 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
     socket.on("connect", () => {
       setStatusMessage("Connected. Requesting screen stream...");
       setIsStreaming(true);
-      socket.emit("dashboard:screen:start", { agentId: device.id, fps, quality }, (res) => {
-        if (!res?.success) {
-          setStatusMessage(res?.message || "Failed to start stream.");
-          setIsStreaming(false);
-        } else {
-          setStatusMessage("Streaming active");
-        }
-      });
+      socket.emit(
+        "dashboard:screen:start",
+        { agentId: device.id, fps, quality },
+        (res) => {
+          if (!res?.success) {
+            setStatusMessage(res?.message || "Failed to start stream.");
+            setIsStreaming(false);
+          } else {
+            setStatusMessage("Streaming active");
+          }
+        },
+      );
     });
 
     socket.on("connect_error", (err) => {
@@ -160,11 +181,19 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
 
       if (frameCount === 0 && now - lastFrameTimeRef.current > 2000) {
         setStatusMessage("Reconnecting stream...");
-        socket.emit("dashboard:screen:start", { agentId: device.id, fps, quality });
+        socket.emit("dashboard:screen:start", {
+          agentId: device.id,
+          fps,
+          quality,
+        });
         lastFrameTimeRef.current = Date.now();
       } else if (frameCount > 0 && now - lastFrameTimeRef.current > 5000) {
         setStatusMessage("Stream frozen. Reconnecting...");
-        socket.emit("dashboard:screen:start", { agentId: device.id, fps, quality });
+        socket.emit("dashboard:screen:start", {
+          agentId: device.id,
+          fps,
+          quality,
+        });
         lastFrameTimeRef.current = Date.now();
       }
     }, 1000);
@@ -176,7 +205,11 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
     setFps(newFps);
     setQuality(newQuality);
     if (socketRef.current && socketRef.current.connected) {
-      socketRef.current.emit("dashboard:screen:start", { agentId: device.id, fps: newFps, quality: newQuality });
+      socketRef.current.emit("dashboard:screen:start", {
+        agentId: device.id,
+        fps: newFps,
+        quality: newQuality,
+      });
     }
   };
 
@@ -200,9 +233,12 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
   const isOnline = device.status !== "offline";
 
   return (
-    <div className={`fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm ${isFullscreen ? "p-0 bg-black" : "p-0 sm:p-4"}`}>
-      <div className={`relative flex flex-col w-full h-full ${isFullscreen ? "rounded-none border-none bg-black max-w-none h-screen shadow-none" : "sm:h-[88vh] sm:max-w-5xl rounded-none sm:rounded-lg border border-slate-800 bg-slate-900 shadow-xl overflow-hidden text-slate-100"}`}>
-
+    <div
+      className={`fixed inset-0 z-[2000] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm ${isFullscreen ? "p-0 bg-black" : "p-0 sm:p-4"}`}
+    >
+      <div
+        className={`relative flex flex-col w-full h-full ${isFullscreen ? "rounded-none border-none bg-black max-w-none h-screen shadow-none" : "sm:h-[88vh] sm:max-w-5xl rounded-none sm:rounded-md border border-slate-800 bg-slate-900 shadow-xl overflow-hidden text-slate-100"}`}
+      >
         {/* Modal Header */}
         {!isFullscreen && (
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-slate-800 bg-slate-900 gap-3 sm:gap-0">
@@ -218,19 +254,28 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
                   />
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5 truncate">
-                  IP: <span className="font-mono text-slate-300">{device.ip || 'Unknown'}</span> • Group: <span className="text-slate-300">{device.group || 'Unassigned'}</span>
+                  IP:{" "}
+                  <span className="font-mono text-slate-300">
+                    {device.ip || "Unknown"}
+                  </span>{" "}
+                  • Group:{" "}
+                  <span className="text-slate-300">
+                    {device.group || "Unassigned"}
+                  </span>
                 </p>
               </div>
             </div>
 
             <div className="flex items-center justify-end gap-2">
               {devices && devices.length > 1 && (
-                <div className="flex items-center gap-1 bg-slate-800 rounded-lg p-1 border border-slate-700">
+                <div className="flex items-center gap-1 bg-slate-800 rounded-md p-1 border border-slate-700">
                   <button
                     onClick={handlePrev}
                     disabled={!hasPrev}
                     className={`p-1.5 rounded-md transition ${
-                      hasPrev ? "text-slate-200 hover:text-white hover:bg-slate-700" : "text-slate-600 cursor-not-allowed"
+                      hasPrev
+                        ? "text-slate-200 hover:text-white hover:bg-slate-700"
+                        : "text-slate-600 cursor-not-allowed"
                     }`}
                     title="Previous Device"
                   >
@@ -243,7 +288,9 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
                     onClick={handleNext}
                     disabled={!hasNext}
                     className={`p-1.5 rounded-md transition ${
-                      hasNext ? "text-slate-200 hover:text-white hover:bg-slate-700" : "text-slate-600 cursor-not-allowed"
+                      hasNext
+                        ? "text-slate-200 hover:text-white hover:bg-slate-700"
+                        : "text-slate-600 cursor-not-allowed"
                     }`}
                     title="Next Device"
                   >
@@ -253,7 +300,7 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
               )}
               <button
                 onClick={onClose}
-                className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition ml-1"
+                className="p-2 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition ml-1"
                 title="Close (Esc)"
               >
                 <X size={18} strokeWidth={2} />
@@ -271,27 +318,34 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
             ref={canvasRef}
             className="w-full h-full object-contain bg-black"
           />
-          {frameCount === 0 && (!isStreaming || !statusMessage.includes("active")) && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-center p-6 z-20">
-              <div className="h-8 w-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin mb-3"></div>
-              <p className="text-xs font-medium text-slate-400">{statusMessage}</p>
-            </div>
-          )}
+          {frameCount === 0 &&
+            (!isStreaming || !statusMessage.includes("active")) && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 text-center p-6 z-20">
+                <div className="h-8 w-8 rounded-full border-2 border-blue-500 border-t-transparent animate-spin mb-3"></div>
+                <p className="text-xs font-medium text-slate-400">
+                  {statusMessage}
+                </p>
+              </div>
+            )}
 
           {/* Floating Control Overlay (Icon-only, no parent container background, bigger icons, auto-hides after 5s) */}
           {isFullscreen && (
             <div
               className={`absolute bottom-8 left-1/2 -translate-x-1/2 transition-all duration-500 ease-in-out z-30 flex items-center gap-3 ${
-                !showControls ? "opacity-0 translate-y-4 pointer-events-none" : "opacity-100 translate-y-0"
+                !showControls
+                  ? "opacity-0 translate-y-4 pointer-events-none"
+                  : "opacity-100 translate-y-0"
               }`}
             >
               {devices && devices.length > 1 && (
-                <div className="flex items-center gap-1.5 bg-slate-900/80 rounded-2xl p-1.5 border border-white/15 shadow-2xl backdrop-blur-md">
+                <div className="flex items-center gap-1.5 bg-slate-900/80 rounded-md p-1.5 border border-white/15 shadow-2xl backdrop-blur-md">
                   <button
                     onClick={handlePrev}
                     disabled={!hasPrev}
-                    className={`grid h-12 w-12 place-items-center rounded-xl transition ${
-                      hasPrev ? "text-white hover:bg-white/10" : "text-slate-600 cursor-not-allowed"
+                    className={`grid h-12 w-12 place-items-center rounded-md transition ${
+                      hasPrev
+                        ? "text-white hover:bg-white/10"
+                        : "text-slate-600 cursor-not-allowed"
                     }`}
                     title="Previous Device"
                   >
@@ -303,8 +357,10 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
                   <button
                     onClick={handleNext}
                     disabled={!hasNext}
-                    className={`grid h-12 w-12 place-items-center rounded-xl transition ${
-                      hasNext ? "text-white hover:bg-white/10" : "text-slate-600 cursor-not-allowed"
+                    className={`grid h-12 w-12 place-items-center rounded-md transition ${
+                      hasNext
+                        ? "text-white hover:bg-white/10"
+                        : "text-slate-600 cursor-not-allowed"
                     }`}
                     title="Next Device"
                   >
@@ -315,7 +371,7 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
 
               <button
                 onClick={handleSnapshot}
-                className="grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-slate-900/80 text-white shadow-2xl backdrop-blur-md hover:bg-slate-800 transition hover:scale-105 active:scale-95"
+                className="grid h-12 w-12 place-items-center rounded-md border border-white/15 bg-slate-900/80 text-white shadow-2xl backdrop-blur-md hover:bg-slate-800 transition hover:scale-105 active:scale-95"
                 title="Save Snapshot"
               >
                 <Camera size={22} strokeWidth={2.5} />
@@ -327,7 +383,7 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
                     document.exitFullscreen();
                   }
                 }}
-                className="grid h-12 w-12 place-items-center rounded-2xl border border-white/15 bg-slate-900/80 text-white shadow-2xl backdrop-blur-md hover:bg-slate-800 transition hover:scale-105 active:scale-95"
+                className="grid h-12 w-12 place-items-center rounded-md border border-white/15 bg-slate-900/80 text-white shadow-2xl backdrop-blur-md hover:bg-slate-800 transition hover:scale-105 active:scale-95"
                 title="Minimize / Exit Fullscreen"
               >
                 <Minimize2 size={22} strokeWidth={2.5} />
@@ -340,18 +396,30 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
         {!isFullscreen && (
           <div className="flex flex-col sm:flex-row items-center justify-between px-4 sm:px-6 py-3 border-t border-slate-800 bg-slate-900 text-xs gap-3 sm:gap-0">
             <div className="flex items-center gap-4 text-slate-400 font-medium">
-              <span>Status: <strong className="text-slate-200">{statusMessage}</strong></span>
-              <span>Frames: <strong className="text-slate-200">{frameCount}</strong></span>
+              <span>
+                Status:{" "}
+                <strong className="text-slate-200">{statusMessage}</strong>
+              </span>
+              <span>
+                Frames: <strong className="text-slate-200">{frameCount}</strong>
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-4">
               <div className="flex items-center gap-2">
-                <span className="text-slate-400 font-bold uppercase text-[10px]">FPS:</span>
+                <span className="text-slate-400 font-bold uppercase text-[10px]">
+                  FPS:
+                </span>
                 <div className="w-24">
                   <SelectDropdown
-                    options={[1, 2, 5, 10].map((f) => ({ value: f, label: `${f} FPS` }))}
+                    options={[1, 2, 5, 10].map((f) => ({
+                      value: f,
+                      label: `${f} FPS`,
+                    }))}
                     value={fps}
-                    onChange={(val) => handleUpdateSettings(Number(val), quality)}
+                    onChange={(val) =>
+                      handleUpdateSettings(Number(val), quality)
+                    }
                     size="sm"
                     mode="dark"
                   />
@@ -359,13 +427,15 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-slate-400 font-bold uppercase text-[10px]">Resolution:</span>
+                <span className="text-slate-400 font-bold uppercase text-[10px]">
+                  Resolution:
+                </span>
                 <div className="w-28">
                   <SelectDropdown
                     options={[
                       { label: "480p", value: 480 },
                       { label: "720p", value: 720 },
-                      { label: "1080p", value: 1080 }
+                      { label: "1080p", value: 1080 },
                     ]}
                     value={quality}
                     onChange={(val) => handleUpdateSettings(fps, Number(val))}
@@ -397,7 +467,6 @@ export function ScreenMonitorModal({ device, devices = [], onSelectDevice, onClo
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

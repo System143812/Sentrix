@@ -6,28 +6,31 @@ export function LegalModal({ isOpen, onClose, content }) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 lg:p-8">
       {/* Backdrop */}
-      <div 
+      <div
         className="absolute inset-0 bg-slate-900/60 backdrop-blur-md transition-opacity animate-in fade-in duration-300"
         onClick={onClose}
       />
-      
+
       {/* Modal Container */}
-      <div className="relative flex flex-col w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-2xl border border-line bg-white shadow-2xl animate-in zoom-in-95 duration-200">
+      <div className="relative flex flex-col w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-md border border-line bg-white shadow-2xl animate-in zoom-in-95 duration-200">
         {/* Header - Sticky */}
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-5 sm:px-8">
           <div>
             <h3 className="text-xl font-bold text-slate-900">
               {content.title}
             </h3>
-            <p className="text-[10px] font-medium uppercase tracking-wider text-slate-400 mt-1">
+            <p className="text-xs font-medium uppercase tracking-wider text-slate-500 mt-1">
               Sentrix Official Documentation
             </p>
           </div>
           <button
             onClick={onClose}
-            className="group -mr-2 rounded-xl p-2.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all active:scale-95"
+            className="group -mr-2 rounded-md p-2.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-all active:scale-95"
           >
-            <X size={22} className="transition-transform duration-300 group-hover:rotate-90" />
+            <X
+              size={22}
+              className="transition-transform duration-300 group-hover:rotate-90"
+            />
           </button>
         </div>
 
@@ -48,19 +51,19 @@ export function LegalModal({ isOpen, onClose, content }) {
               </div>
             ))}
           </div>
-          
+
           {/* Subtle bottom padding/spacer to ensure last section isn't cramped */}
           <div className="h-4" />
         </div>
 
         {/* Footer - Sticky */}
         <div className="border-t border-slate-50 bg-slate-50/80 backdrop-blur-sm px-6 py-5 sm:px-8 flex justify-end items-center gap-4">
-          <span className="hidden sm:block text-[10px] text-slate-400 font-medium">
+          <span className="hidden sm:block text-xs text-slate-500 font-medium">
             Please read these documents carefully.
           </span>
           <button
             onClick={onClose}
-            className="w-full sm:w-auto rounded-xl bg-slate-950 px-8 py-3 text-sm font-bold text-white shadow-xl shadow-slate-900/20 transition-all hover:bg-slate-800 active:scale-[0.97]"
+            className="w-full sm:w-auto rounded-md bg-slate-950 px-8 py-3 text-sm font-bold text-white shadow-xl shadow-slate-900/20 transition-all hover:bg-slate-800 active:scale-[0.97]"
           >
             I Understand
           </button>
