@@ -258,7 +258,7 @@ function normalizeApiAnalytics(data = EMPTY_ANALYTICS) {
       rootCause: "System Operational",
       summary: "Fleet operating normally.",
       recommendedAction: "No action required.",
-      atRiskUnits: []
+      atRiskUnits: [],
     },
     dataQuality,
   };
@@ -267,7 +267,7 @@ function normalizeApiAnalytics(data = EMPTY_ANALYTICS) {
 function TooltipIcon({ icon: Icon, label, tone = "teal" }) {
   return (
     <span
-      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border shadow-sm transition-transform hover:scale-105 ${ICON_TONES[tone]}`}
+      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border shadow-sm ${ICON_TONES[tone]}`}
       title={label}
       aria-label={label}
     >
@@ -280,8 +280,8 @@ function ModuleLoader({ loading }) {
   if (!loading) return null;
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 flex items-start justify-end rounded-lg bg-white/55 p-4 backdrop-blur-[1px]">
-      <span className="inline-flex items-center gap-2 rounded-lg border border-blue-100 bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 shadow-sm">
+    <div className="pointer-events-none absolute inset-0 z-10 flex items-start justify-end rounded-md bg-white/55 p-4 backdrop-blur-[1px]">
+      <span className="inline-flex items-center gap-2 rounded-md border border-blue-100 bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-500 shadow-sm">
         <RefreshCcw
           className="animate-spin text-slate-400"
           size={12}
@@ -303,31 +303,26 @@ function Panel({
   tone = "teal",
 }) {
   return (
-    <Card
-      padding="0"
-      className="analytics-panel relative flex h-full min-w-0 flex-col overflow-hidden bg-white border-slate-200/60 shadow-sm transition-all hover:shadow-sm"
-    >
+    <div className="analytics-panel relative flex h-full min-w-0 flex-col">
       <ModuleLoader loading={loading} />
-      <div className="flex flex-1 flex-col p-6 sm:p-8">
-        <div className="mb-8 flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-4">
-              <TooltipIcon icon={icon} label={title} tone={tone} />
-              <div>
-                <h2 className="text-lg font-bold text-slate-950 tracking-tight leading-tight font-ui">
-                  {title}
-                </h2>
-                <p className="mt-1 text-[11px] font-bold text-slate-400 uppercase tracking-widest leading-none font-ui">
-                  {subtitle}
-                </p>
-              </div>
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex items-center gap-3">
+            <TooltipIcon icon={icon} label={title} tone={tone} />
+            <div>
+              <h2 className="text-base font-bold text-slate-900 tracking-tight leading-tight font-ui">
+                {title}
+              </h2>
+              <p className="mt-0.5 text-[11px] font-medium text-slate-500 font-ui">
+                {subtitle}
+              </p>
             </div>
           </div>
-          {action}
         </div>
-        <div className="flex flex-1 flex-col">{children}</div>
+        {action}
       </div>
-    </Card>
+      <div className="flex flex-1 flex-col">{children}</div>
+    </div>
   );
 }
 
@@ -345,7 +340,7 @@ function MetricCard({
   return (
     <Card
       padding="0"
-      className={`analytics-card relative overflow-hidden border shadow-sm backdrop-blur-md transition-all hover:shadow-sm ${GLASS_TONES[cardTone] || GLASS_TONES.slate}`}
+      className={`analytics-card relative overflow-hidden border shadow-sm backdrop-blur-md ${GLASS_TONES[cardTone] || GLASS_TONES.slate}`}
     >
       <ModuleLoader loading={loading} />
       <div className="p-6">
@@ -359,7 +354,7 @@ function MetricCard({
             </strong>
           </div>
           <span
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border shadow-sm transition-all hover:scale-110 ${ICON_TONES[warning ? "rose" : tone]}`}
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-md border shadow-sm ${ICON_TONES[warning ? "rose" : tone]}`}
             title={label}
           >
             {warning ? (
@@ -390,20 +385,25 @@ function MetricCard({
   );
 }
 
-function ModernTrendChart({ points = [], color = "#2563eb", label = "Trend", isPercentage = false }) {
+function ModernTrendChart({
+  points = [],
+  color = "#2563eb",
+  label = "Trend",
+  isPercentage = false,
+}) {
   const [hoveredPoint, setHoveredPoint] = useState(null);
   const width = 600;
   const height = 200;
-  
-  const values = points.map(p => Number(p.value) || 0);
+
+  const values = points.map((p) => Number(p.value) || 0);
   const rawMax = Math.max(...values, 0);
   const chartMax = isPercentage ? 100 : Math.max(rawMax * 1.2, 5);
-  
+
   const step = points.length > 1 ? width / (points.length - 1) : width;
   const coordinates = points.map((point, index) => ({
     x: index * step,
     y: height - ((Number(point.value) || 0) / chartMax) * height,
-    data: point
+    data: point,
   }));
 
   const path = buildSmoothSvgPath(coordinates, step);
@@ -411,7 +411,7 @@ function ModernTrendChart({ points = [], color = "#2563eb", label = "Trend", isP
   const gradientId = `trend-gradient-${label.replace(/\s+/g, "-").toLowerCase()}`;
 
   return (
-    <div className="group relative min-w-0 rounded-lg border border-slate-200/60 bg-white p-6 shadow-sm transition-all hover:shadow-sm">
+    <div className="group relative min-w-0 rounded-md border border-slate-200/60 bg-white p-6 shadow-sm">
       {/* Header Info */}
       <div className="mb-4 flex items-center justify-between">
         <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -430,22 +430,25 @@ function ModernTrendChart({ points = [], color = "#2563eb", label = "Trend", isP
       <div className="ml-4 sm:ml-8 relative h-48 sm:h-56">
         {/* Hover Tooltip Overlay (Anchored to Point) */}
         {hoveredPoint && (
-          <div 
-            className="pointer-events-none absolute z-50 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-sm transition-all duration-100 ring-2 ring-slate-100"
-            style={{ 
-              left: `${(hoveredPoint.x / width) * 100}%`, 
+          <div
+            className="pointer-events-none absolute z-50 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 shadow-sm transition-all duration-100 ring-2 ring-slate-100"
+            style={{
+              left: `${(hoveredPoint.x / width) * 100}%`,
               top: `${(hoveredPoint.y / height) * 100}%`,
-              transform: 'translate(-50%, calc(-100% - 12px))'
+              transform: "translate(-50%, calc(-100% - 12px))",
             }}
           >
             {/* Tooltip Tail */}
             <div className="absolute -bottom-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-slate-200 bg-white" />
-            
+
             <p className="relative z-10 text-[9px] font-bold uppercase text-slate-400 leading-none mb-0.5">
-              {hoveredPoint.data.label === "Now" ? "Live" : hoveredPoint.data.label}
+              {hoveredPoint.data.label === "Now"
+                ? "Live"
+                : hoveredPoint.data.label}
             </p>
             <p className="relative z-10 text-[10px] font-bold text-slate-900 leading-none">
-              {hoveredPoint.data.value}{isPercentage ? "%" : " Alerts"}
+              {hoveredPoint.data.value}
+              {isPercentage ? "%" : " Alerts"}
             </p>
           </div>
         )}
@@ -499,7 +502,7 @@ function ModernTrendChart({ points = [], color = "#2563eb", label = "Trend", isP
           {coordinates.map((point, index) => (
             <rect
               key={`zone-${index}`}
-              x={point.x - (step/2)}
+              x={point.x - step / 2}
               y={0}
               width={step}
               height={height}
@@ -553,10 +556,10 @@ function ModernTrendChart({ points = [], color = "#2563eb", label = "Trend", isP
           const isEdge = i === 0 || i === points.length - 1;
           const isStep = points.length > 8 && i % 3 === 0;
           const shouldShow = isEdge || isStep;
-          
+
           return (
-            <span 
-              key={point.label + i} 
+            <span
+              key={point.label + i}
               className={`text-[9px] font-bold uppercase tracking-widest transition-colors 
                 ${point.label === "Now" ? "text-emerald-500" : "text-slate-400"} 
                 ${!shouldShow ? "hidden" : "flex"} 
@@ -588,7 +591,7 @@ function MultiLineTrendChart({
   const chartMax = 100;
 
   return (
-    <div className="group relative min-w-0 rounded-lg border border-slate-200/60 bg-white p-6 shadow-sm transition-all hover:shadow-sm">
+    <div className="group relative min-w-0 rounded-md border border-slate-200/60 bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
         <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
           {label} Analysis
@@ -605,7 +608,7 @@ function MultiLineTrendChart({
         {/* Shared Tooltip */}
         {hoveredIndex !== null && (
           <div
-            className="pointer-events-none absolute z-50 rounded-lg border border-slate-200 bg-white/95 p-3 shadow-sm ring-1 ring-slate-200/50 backdrop-blur-md"
+            className="pointer-events-none absolute z-50 rounded-md border border-slate-200 bg-white/95 p-3 shadow-sm ring-1 ring-slate-200/50 backdrop-blur-md"
             style={{
               left: `${(hoveredIndex * step) / width > 0.5 ? "auto" : (hoveredIndex * step * 100) / width + "%"}`,
               right: `${(hoveredIndex * step) / width > 0.5 ? 100 - (hoveredIndex * step * 100) / width + "%" : "auto"}`,
@@ -683,7 +686,10 @@ function MultiLineTrendChart({
           {datasets.map((ds, dsIndex) => {
             const coords = ds.points.map((p, i) => ({
               x: i * step,
-              y: p.value === null ? null : height - (p.value / chartMax) * height,
+              y:
+                p.value === null
+                  ? null
+                  : height - (p.value / chartMax) * height,
             }));
             const d = buildSmoothSvgPath(coords, step);
 
@@ -723,7 +729,7 @@ function MultiLineTrendChart({
           const isEdge = i === 0 || i === pointsCount - 1;
           const isStep = pointsCount > 8 && i % 3 === 0;
           const shouldShow = isEdge || isStep;
-          
+
           return (
             <span
               key={i}
@@ -758,8 +764,8 @@ function MultiLineChart({ devices = [], analytics }) {
 
   if (!devices.length) {
     return (
-      <div className="rounded-lg border border-slate-200/60 bg-white p-6">
-        <div className="grid min-h-64 place-items-center rounded-lg bg-slate-50 text-[10px] font-bold uppercase tracking-widest text-slate-400 font-ui">
+      <div className="rounded-md border border-slate-200/60 bg-white p-6">
+        <div className="grid min-h-64 place-items-center rounded-md bg-slate-50 text-[10px] font-bold uppercase tracking-widest text-slate-400 font-ui">
           Syncing Device Metrics...
         </div>
       </div>
@@ -786,7 +792,7 @@ function TimeRangeToolbar({
   const options = timeRanges.map((r) => ({
     label: r.label,
     value: r.key,
-    icon: <Clock3 size={14} strokeWidth={1.5} />
+    icon: <Clock3 size={14} strokeWidth={1.5} />,
   }));
 
   return (
@@ -912,7 +918,7 @@ function AgentMetricsPanel({ analytics, loading }) {
             const Icon = metric.icon;
             return (
               <div
-                className={`group relative overflow-hidden rounded-lg border p-4 transition-all duration-300 hover:shadow-sm ${GLASS_TONES[metric.tone] || GLASS_TONES.slate}`}
+                className={`group relative overflow-hidden rounded-md border p-4 ${GLASS_TONES[metric.tone] || GLASS_TONES.slate}`}
                 key={metric.label}
               >
                 <div className="flex items-center justify-between gap-3">
@@ -925,7 +931,7 @@ function AgentMetricsPanel({ analytics, loading }) {
                     </strong>
                   </div>
                   <span
-                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border shadow-sm transition-all duration-300 group-hover:scale-110 ${ICON_TONES[metric.tone] || ICON_TONES.blue}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border shadow-sm ${ICON_TONES[metric.tone] || ICON_TONES.blue}`}
                   >
                     <Icon size={16} strokeWidth={2.5} />
                   </span>
@@ -935,7 +941,7 @@ function AgentMetricsPanel({ analytics, loading }) {
           })}
         </div>
 
-        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all hover:shadow-sm">
+        <div className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
           <div className="hidden grid-cols-[1.5fr_1fr_1fr_1fr_1fr_1fr_1fr] gap-6 bg-slate-50/50 px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400 lg:grid border-b border-slate-100">
             <div>Device Name</div>
             <div className="text-center">CPU State</div>
@@ -957,7 +963,7 @@ function AgentMetricsPanel({ analytics, loading }) {
                   >
                     {/* Device Identity */}
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-slate-50 text-slate-400 transition-colors group-hover:border-slate-200 group-hover:bg-white group-hover:text-slate-600">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-100 bg-slate-50 text-slate-400 transition-colors group-hover:border-slate-200 group-hover:bg-white group-hover:text-slate-600">
                         <Monitor size={18} strokeWidth={2} />
                       </div>
                       <span className="truncate text-sm font-semibold text-slate-800 tracking-tight font-ui">
@@ -1052,7 +1058,7 @@ function AgentMetricsPanel({ analytics, loading }) {
               })
             ) : (
               <div className="p-20 text-center">
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-50 text-slate-300">
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-slate-50 text-slate-300">
                   <Activity size={24} />
                 </div>
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -1116,7 +1122,7 @@ function HealthScorePanel({ analytics, loading }) {
     >
       <div className="grid gap-8 md:grid-cols-[200px_minmax(0,1fr)]">
         <div
-          className={`grid place-items-center rounded-lg border p-6 shadow-inner ${GLASS_TONES[tone] || GLASS_TONES.emerald}`}
+          className={`grid place-items-center rounded-md border p-6 shadow-inner ${GLASS_TONES[tone] || GLASS_TONES.emerald}`}
         >
           <div
             className="analytics-donut grid h-36 w-36 place-items-center rounded-full border-[10px] bg-white shadow-sm ring-4 ring-white/70"
@@ -1147,13 +1153,13 @@ function HealthScorePanel({ analytics, loading }) {
             const Icon = factor.icon;
             return (
               <div
-                className="group rounded-lg border border-slate-200/60 bg-white p-4 shadow-sm transition-all duration-300 hover:border-slate-300 hover:shadow-sm font-ui"
+                className="group rounded-md border border-slate-200/60 bg-white p-4 shadow-sm hover:border-slate-300 font-ui"
                 key={factor.label}
               >
                 <div className="flex items-center justify-between gap-3">
                   <span className="inline-flex min-w-0 items-center gap-2.5 text-[10px] font-bold text-slate-700 uppercase tracking-tight">
                     <span
-                      className={`p-1.5 rounded-lg border shadow-sm transition-transform group-hover:scale-110 ${ICON_TONES[factor.color] || ICON_TONES.blue}`}
+                      className={`p-1.5 rounded-md border shadow-sm ${ICON_TONES[factor.color] || ICON_TONES.blue}`}
                     >
                       <Icon size={14} strokeWidth={2.5} />
                     </span>
@@ -1184,12 +1190,16 @@ function AlertTrendsPanel({ analytics, loading }) {
     rootCause: "System Operational",
     summary: "Fleet operating normally.",
     recommendedAction: "No action required.",
-    atRiskUnits: []
+    atRiskUnits: [],
   };
 
   const isCritical = intel.severity === "critical";
   const isWarning = intel.severity === "warning";
-  const toneClass = isCritical ? "border-rose-200 bg-rose-50/50 text-rose-900" : isWarning ? "border-amber-200 bg-amber-50/50 text-amber-900" : "border-emerald-200 bg-emerald-50/50 text-emerald-900";
+  const toneClass = isCritical
+    ? "border-rose-200 bg-rose-50/50 text-rose-900"
+    : isWarning
+      ? "border-amber-200 bg-amber-50/50 text-amber-900"
+      : "border-emerald-200 bg-emerald-50/50 text-emerald-900";
 
   return (
     <Panel
@@ -1202,13 +1212,26 @@ function AlertTrendsPanel({ analytics, loading }) {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-4">
           {/* Decision Playbook Banner */}
-          <div className={`rounded-lg border p-5 shadow-sm backdrop-blur-md font-ui ${toneClass}`}>
+          <div
+            className={`rounded-md border p-5 shadow-sm backdrop-blur-md font-ui ${toneClass}`}
+          >
             <div className="flex items-center justify-between gap-3 mb-2">
               <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
-                <AlertTriangle size={15} className={isCritical ? "text-rose-600" : isWarning ? "text-amber-600" : "text-emerald-600"} />
+                <AlertTriangle
+                  size={15}
+                  className={
+                    isCritical
+                      ? "text-rose-600"
+                      : isWarning
+                        ? "text-amber-600"
+                        : "text-emerald-600"
+                  }
+                />
                 Root Cause: {intel.rootCause}
               </span>
-              <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${isCritical ? "bg-rose-100 text-rose-700 border-rose-200" : isWarning ? "bg-amber-100 text-amber-700 border-amber-200" : "bg-emerald-100 text-emerald-700 border-emerald-200"}`}>
+              <span
+                className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase tracking-wider border ${isCritical ? "bg-rose-100 text-rose-700 border-rose-200" : isWarning ? "bg-amber-100 text-amber-700 border-amber-200" : "bg-emerald-100 text-emerald-700 border-emerald-200"}`}
+              >
                 {intel.severity.toUpperCase()}
               </span>
             </div>
@@ -1233,7 +1256,7 @@ function AlertTrendsPanel({ analytics, loading }) {
         </div>
 
         <div className="space-y-3 font-ui">
-          <div className="rounded-lg border border-slate-200/70 bg-slate-50/60 p-4 shadow-sm">
+          <div className="rounded-md border border-slate-200/70 bg-slate-50/60 p-4 shadow-sm">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 text-[10px] font-bold text-slate-600 uppercase tracking-wider">
                 <Laptop size={15} className="text-slate-400" />
@@ -1249,7 +1272,7 @@ function AlertTrendsPanel({ analytics, loading }) {
             {intel.atRiskUnits.length ? (
               intel.atRiskUnits.map((unit) => (
                 <div
-                  className="flex flex-col gap-1 rounded-lg border border-slate-200/60 bg-white p-3 shadow-sm transition-colors hover:border-slate-300"
+                  className="flex flex-col gap-1 rounded-md border border-slate-200/60 bg-white p-3 shadow-sm transition-colors hover:border-slate-300"
                   key={unit.id}
                 >
                   <div className="flex items-center justify-between">
@@ -1261,13 +1284,18 @@ function AlertTrendsPanel({ analytics, loading }) {
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[10px] text-slate-500 font-medium">
-                    <span>Load: <strong className="text-slate-700">{unit.load}%</strong></span>
-                    <span className="text-rose-500 font-semibold">{unit.bottleneck}</span>
+                    <span>
+                      Load:{" "}
+                      <strong className="text-slate-700">{unit.load}%</strong>
+                    </span>
+                    <span className="text-rose-500 font-semibold">
+                      {unit.bottleneck}
+                    </span>
                   </div>
                 </div>
               ))
             ) : (
-              <p className="rounded-lg bg-slate-50 p-6 text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+              <p className="rounded-md bg-slate-50 p-6 text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                 Zero At-Risk Units Detected
               </p>
             )}
@@ -1288,7 +1316,7 @@ function DeviceComparisonPanel({ devices, analytics, loading }) {
       tone="blue"
     >
       <MultiLineChart analytics={analytics} devices={devices.slice(0, 10)} />
-      <div className="mt-8 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all hover:shadow-sm">
+      <div className="mt-8 overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
         <div className="hidden grid-cols-[1.5fr_1fr_1fr_120px] gap-6 bg-slate-50/50 px-6 py-4 text-[10px] font-semibold uppercase tracking-wider text-slate-400 lg:grid border-b border-slate-100">
           <div>Entity Identity</div>
           <div className="text-center">Health Analysis</div>
@@ -1311,8 +1339,12 @@ function DeviceComparisonPanel({ devices, analytics, loading }) {
                   {/* Device Identity */}
                   <div className="flex items-center gap-3">
                     <div
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-100 shadow-sm transition-transform group-hover:scale-110"
-                      style={{ backgroundColor: `${color}15`, color: color, borderColor: `${color}30` }}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-100 shadow-sm"
+                      style={{
+                        backgroundColor: `${color}15`,
+                        color: color,
+                        borderColor: `${color}30`,
+                      }}
                     >
                       <Monitor size={18} strokeWidth={2.5} />
                     </div>
@@ -1329,7 +1361,9 @@ function DeviceComparisonPanel({ devices, analytics, loading }) {
                     <div className="flex items-center gap-2">
                       <ShieldCheck
                         size={12}
-                        className={health >= 65 ? "text-emerald-400" : "text-rose-400"}
+                        className={
+                          health >= 65 ? "text-emerald-400" : "text-rose-400"
+                        }
                       />
                       <span
                         className={`text-[10px] font-medium font-data tabular-nums ${health >= 65 ? "text-slate-700" : "text-rose-600"}`}
@@ -1347,7 +1381,9 @@ function DeviceComparisonPanel({ devices, analytics, loading }) {
                     <div className="flex items-center gap-2">
                       <Zap
                         size={12}
-                        className={load <= 82 ? "text-blue-400" : "text-amber-400"}
+                        className={
+                          load <= 82 ? "text-blue-400" : "text-amber-400"
+                        }
                       />
                       <span
                         className={`text-[10px] font-medium font-data tabular-nums ${load <= 82 ? "text-slate-700" : "text-amber-600"}`}
@@ -1380,7 +1416,7 @@ function DeviceComparisonPanel({ devices, analytics, loading }) {
             })
           ) : (
             <div className="p-16 text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-50 text-slate-300">
+              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-slate-50 text-slate-300">
                 <Laptop size={24} />
               </div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -1410,7 +1446,7 @@ function HeatmapPanel({ devices, loading }) {
             const tone = getStatusTone(score);
             return (
               <div
-                className={`group relative rounded-lg border p-5 transition-all hover:-translate-y-1 hover:shadow-lg cursor-help ${HEATMAP_STATUS_STYLES[tone]}`}
+                className={`group relative rounded-md border p-5 cursor-help ${HEATMAP_STATUS_STYLES[tone]}`}
                 key={device.id}
                 title={`${device.hostname}: ${score}% health`}
               >
@@ -1427,7 +1463,7 @@ function HeatmapPanel({ devices, loading }) {
             );
           })
         ) : (
-          <div className="col-span-full rounded-lg bg-slate-50 border border-dashed border-slate-200 p-20 text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest font-ui">
+          <div className="col-span-full rounded-md bg-slate-50 border border-dashed border-slate-200 p-20 text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest font-ui">
             Waiting for Device Signal...
           </div>
         )}
@@ -1435,7 +1471,6 @@ function HeatmapPanel({ devices, loading }) {
     </Panel>
   );
 }
-
 
 function GroupPerformancePanel({ analytics, loading }) {
   const [activeGroupIndex, setActiveGroupIndex] = useState(0);
@@ -1473,7 +1508,7 @@ function GroupPerformancePanel({ analytics, loading }) {
         groups.length > 1 ? (
           <div className="flex items-center gap-2">
             <button
-              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600"
+              className="grid h-9 w-9 place-items-center rounded-md border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600"
               onClick={showPreviousGroup}
               title="Previous group"
               type="button"
@@ -1481,7 +1516,7 @@ function GroupPerformancePanel({ analytics, loading }) {
               <ChevronLeft size={16} strokeWidth={2.5} />
             </button>
             <button
-              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600"
+              className="grid h-9 w-9 place-items-center rounded-md border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600"
               onClick={showNextGroup}
               title="Next group"
               type="button"
@@ -1497,12 +1532,12 @@ function GroupPerformancePanel({ analytics, loading }) {
           <>
             {groups.map((group, index) => (
               <div
-                className={`rounded-lg border border-slate-200 bg-white p-6 shadow-sm transition-all duration-500 hover:shadow-sm ${index === activeIndex ? "block opacity-100 translate-x-0" : "hidden opacity-0 translate-x-4"}`}
+                className={`rounded-md border border-slate-200 bg-white p-6 shadow-sm ${index === activeIndex ? "block opacity-100 translate-x-0" : "hidden opacity-0 translate-x-4"}`}
                 key={group.name}
               >
                 <div className="flex items-center justify-between gap-4 border-b border-slate-200/60 pb-4 mb-5">
                   <div className="flex items-center gap-3 font-ui">
-                    <span className="p-2 rounded-lg bg-teal-50 text-teal-600 border border-teal-100">
+                    <span className="p-2 rounded-md bg-teal-50 text-teal-600 border border-teal-100">
                       <Users size={15} />
                     </span>
                     <span className="text-base font-bold text-slate-800 tracking-tight truncate">
@@ -1571,7 +1606,7 @@ function GroupPerformancePanel({ analytics, loading }) {
                       { label: "Devices", value: group.count, tone: "slate" },
                     ].map((item) => (
                       <div
-                        className={`rounded-lg border p-3 shadow-sm ${GLASS_TONES[item.tone] || GLASS_TONES.slate}`}
+                        className={`rounded-md border p-3 shadow-sm ${GLASS_TONES[item.tone] || GLASS_TONES.slate}`}
                         key={item.label}
                       >
                         <p className="mb-1 text-[9px] font-bold uppercase tracking-widest text-slate-400 font-ui">
@@ -1585,7 +1620,7 @@ function GroupPerformancePanel({ analytics, loading }) {
                   </div>
 
                   <div className="hidden">
-                    <div className="rounded-lg bg-slate-50/80 p-3 border border-slate-200/60">
+                    <div className="rounded-md bg-slate-50/80 p-3 border border-slate-200/60">
                       <p className="text-[9px] font-bold uppercase text-slate-400 tracking-widest mb-1.5 border-b border-slate-200/60/50 pb-1 font-ui">
                         Resources
                       </p>
@@ -1597,7 +1632,7 @@ function GroupPerformancePanel({ analytics, loading }) {
                         <span>D:{group.disk}%</span>
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-50/80 p-3 border border-slate-200/60">
+                    <div className="rounded-md bg-slate-50/80 p-3 border border-slate-200/60">
                       <p className="text-[9px] font-bold uppercase text-slate-400 tracking-widest mb-1.5 border-b border-slate-200/60/50 pb-1 font-ui">
                         Environment
                       </p>
@@ -1635,7 +1670,7 @@ function GroupPerformancePanel({ analytics, loading }) {
             ) : null}
           </>
         ) : (
-          <div className="flex-1 grid place-items-center rounded-lg bg-slate-50/50 border border-dashed border-slate-200 font-ui">
+          <div className="flex-1 grid place-items-center rounded-md bg-slate-50/50 border border-dashed border-slate-200 font-ui">
             <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">
               No groups available
             </p>
@@ -1680,14 +1715,14 @@ function PeripheralSummaryPanel({ analytics, loading }) {
         groups.length > 1 ? (
           <div className="flex items-center gap-2">
             <button
-              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600"
+              className="grid h-9 w-9 place-items-center rounded-md border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600"
               onClick={showPrevious}
               type="button"
             >
               <ChevronLeft size={16} strokeWidth={2.5} />
             </button>
             <button
-              className="grid h-9 w-9 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600"
+              className="grid h-9 w-9 place-items-center rounded-md border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600"
               onClick={showNext}
               type="button"
             >
@@ -1699,7 +1734,7 @@ function PeripheralSummaryPanel({ analytics, loading }) {
     >
       <div className="space-y-5 flex flex-col flex-1">
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-lg border border-rose-100 bg-rose-50/50 p-4 shadow-sm">
+          <div className="rounded-md border border-rose-100 bg-rose-50/50 p-4 shadow-sm">
             <p className="text-[9px] font-bold uppercase tracking-widest text-rose-500 mb-1 font-ui">
               Missing Total
             </p>
@@ -1710,7 +1745,7 @@ function PeripheralSummaryPanel({ analytics, loading }) {
               <Unplug size={14} className="text-rose-400" />
             </div>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50/50 p-4 shadow-sm">
+          <div className="rounded-md border border-slate-200 bg-slate-50/50 p-4 shadow-sm">
             <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400 mb-1 font-ui">
               Affected Units
             </p>
@@ -1756,7 +1791,7 @@ function PeripheralSummaryPanel({ analytics, loading }) {
                     .map((device) => (
                       <div
                         key={device.id}
-                        className={`flex items-center justify-between rounded-lg border p-3 transition-colors ${device.missing > 0 ? "border-rose-100 bg-rose-50/30 hover:bg-rose-50/60" : "border-slate-100 bg-white hover:bg-slate-50"}`}
+                        className={`flex items-center justify-between rounded-md border p-3 transition-colors ${device.missing > 0 ? "border-rose-100 bg-rose-50/30 hover:bg-rose-50/60" : "border-slate-100 bg-white hover:bg-slate-50"}`}
                       >
                         <span className="text-[10px] font-bold text-slate-700 truncate mr-2 font-ui">
                           {device.hostname}
@@ -1795,7 +1830,7 @@ function PeripheralSummaryPanel({ analytics, loading }) {
             ))}
           </div>
         ) : (
-          <div className="flex-1 grid place-items-center rounded-lg bg-slate-50/50 border border-dashed border-slate-200 font-ui text-center p-8">
+          <div className="flex-1 grid place-items-center rounded-md bg-slate-50/50 border border-dashed border-slate-200 font-ui text-center p-8">
             <Plug size={24} className="text-slate-300 mb-2 opacity-50" />
             <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest leading-relaxed">
               Collecting inventory data
@@ -1863,7 +1898,7 @@ function ExportPanel({ analytics, loading, onExport, exportingType }) {
     >
       <div className="flex flex-col flex-1 pt-4">
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-lg border border-slate-200/70 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-md border border-slate-200/70 bg-white shadow-sm">
             <button
               className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-slate-50"
               disabled={loading}
@@ -1871,22 +1906,29 @@ function ExportPanel({ analytics, loading, onExport, exportingType }) {
               type="button"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-indigo-100 bg-indigo-50 text-indigo-600">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-indigo-100 bg-indigo-50 text-indigo-600">
                   <Download size={19} strokeWidth={2.5} />
                 </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900">Choose export format</p>
+                  <p className="text-sm font-bold text-slate-900">
+                    Choose export format
+                  </p>
                   <p className="truncate text-xs font-semibold text-slate-500">
                     CSV, PDF, or DOCX report for the selected range
                   </p>
                 </div>
               </div>
-              <ChevronDown className={`shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} size={18} />
+              <ChevronDown
+                className={`shrink-0 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
+                size={18}
+              />
             </button>
 
             <div
               className={`grid transition-all duration-300 ease-in-out ${
-                open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                open
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0"
               }`}
             >
               <div className="overflow-hidden">
@@ -1898,7 +1940,7 @@ function ExportPanel({ analytics, loading, onExport, exportingType }) {
                     return (
                       <button
                         key={method.id}
-                        className={`relative w-full overflow-hidden rounded-lg ${method.color} px-5 py-4 text-white shadow-lg ${method.shadow} transition-all duration-300 ${method.hover} active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed`}
+                        className={`relative w-full overflow-hidden rounded-md ${method.color} px-5 py-4 text-white shadow-sm disabled:opacity-50 disabled:cursor-not-allowed`}
                         disabled={loading || (exportingType && !isExporting)}
                         onClick={() => onExport(method.id)}
                         title={method.label}
@@ -1906,23 +1948,35 @@ function ExportPanel({ analytics, loading, onExport, exportingType }) {
                       >
                         <div className="relative z-10 flex items-center justify-between">
                           <div className="flex items-center gap-4">
-                            <div className={`rounded-lg ${method.iconBg} border border-white/10 p-2 text-white shadow-inner`}>
+                            <div
+                              className={`rounded-md ${method.iconBg} border border-white/10 p-2 text-white shadow-inner`}
+                            >
                               {isExporting ? (
-                                <RefreshCcw size={18} className="animate-spin" />
+                                <RefreshCcw
+                                  size={18}
+                                  className="animate-spin"
+                                />
                               ) : (
                                 <Icon size={18} strokeWidth={2.5} />
                               )}
                             </div>
                             <div className="min-w-0 text-left font-ui">
                               <p className="text-sm font-bold leading-tight tracking-tight">
-                                {isExporting ? `Preparing ${method.id.toUpperCase()}...` : method.label}
+                                {isExporting
+                                  ? `Preparing ${method.id.toUpperCase()}...`
+                                  : method.label}
                               </p>
-                              <p className={`mt-0.5 text-[9px] font-medium uppercase tracking-[0.15em] ${method.text}`}>
+                              <p
+                                className={`mt-0.5 text-[9px] font-medium uppercase tracking-[0.15em] ${method.text}`}
+                              >
                                 {method.subtitle}
                               </p>
                             </div>
                           </div>
-                          <ChevronRight className={`shrink-0 ${method.chevron}`} size={18} />
+                          <ChevronRight
+                            className={`shrink-0 ${method.chevron}`}
+                            size={18}
+                          />
                         </div>
                       </button>
                     );
@@ -1932,9 +1986,9 @@ function ExportPanel({ analytics, loading, onExport, exportingType }) {
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-slate-200/60 bg-slate-50/50 p-4 transition-all duration-300 hover:border-slate-300 hover:bg-white hover:shadow-sm group">
+          <div className="flex items-center justify-between rounded-md border border-slate-200/60 bg-slate-50/50 p-4 hover:border-slate-300 hover:bg-white group">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-500 border border-rose-100 shadow-sm transition-transform duration-300 group-hover:scale-105">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-rose-50 text-rose-500 border border-rose-100 shadow-sm">
                 <BadgeAlert size={18} strokeWidth={2.5} />
               </div>
               <div className="min-w-0 font-ui">
@@ -2059,10 +2113,10 @@ export function AnalyticsPage({ dashboardData = {}, loading = false }) {
 
   return (
     <div
-      className="analytics-shell w-full min-w-0 space-y-6 rounded-lg"
+      className="analytics-shell w-full min-w-0 space-y-4 rounded-md"
       aria-busy={pageLoading}
     >
-      <div className="page-reveal space-y-6">
+      <div className="page-reveal space-y-4">
         <PageHeader
           icon={Activity}
           title="Lab health and device performance"

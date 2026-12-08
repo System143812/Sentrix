@@ -310,7 +310,7 @@ export function AuditPage({ user }) {
   }, [apiUrl, activeTab, startDate, endDate]);
 
   return (
-    <div className="page-reveal space-y-6">
+    <div className="page-reveal space-y-4">
       {/* Whitelist Modal */}
       <BlurOverlay
         isOpen={isAddingWhitelist}
@@ -318,9 +318,9 @@ export function AuditPage({ user }) {
         className="z-[80]"
         containerClassName="w-full max-w-lg"
       >
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-start gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-emerald-100 bg-emerald-50 text-emerald-600">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-md border border-emerald-100 bg-emerald-50 text-emerald-600">
               <Plus size={24} />
             </span>
             <div className="min-w-0 flex-1">
@@ -332,7 +332,7 @@ export function AuditPage({ user }) {
               </p>
             </div>
             <button
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900"
+              className="grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-900"
               onClick={() => setIsAddingWhitelist(false)}
               type="button"
             >
@@ -346,7 +346,7 @@ export function AuditPage({ user }) {
                 Display Label
               </label>
               <input
-                className="w-full h-11 px-4 rounded-lg border border-slate-200 text-sm font-medium outline-none focus:border-slate-900"
+                className="w-full h-11 px-4 rounded-md border border-slate-200 text-sm font-medium outline-none focus:border-slate-900"
                 placeholder="e.g. Admin Phone, Lab Printer"
                 value={newWhitelist.label}
                 onChange={(e) =>
@@ -365,7 +365,9 @@ export function AuditPage({ user }) {
                     { value: "mac", label: "MAC Address" },
                   ]}
                   value={newWhitelist.type}
-                  onChange={(val) => setNewWhitelist({ ...newWhitelist, type: val })}
+                  onChange={(val) =>
+                    setNewWhitelist({ ...newWhitelist, type: val })
+                  }
                   size="lg"
                   mode="light"
                   icon={ShieldCheck}
@@ -376,7 +378,7 @@ export function AuditPage({ user }) {
                   Identifier Value
                 </label>
                 <input
-                  className="w-full h-11 px-4 rounded-lg border border-slate-200 text-sm font-medium outline-none focus:border-slate-900"
+                  className="w-full h-11 px-4 rounded-md border border-slate-200 text-sm font-medium outline-none focus:border-slate-900"
                   placeholder={
                     newWhitelist.type === "ip" ? "192.168.1.1" : "00:11:22..."
                   }
@@ -394,14 +396,14 @@ export function AuditPage({ user }) {
 
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button
-              className="btn-minimal h-10 px-4"
+              className="h-10 rounded-md border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               onClick={() => setIsAddingWhitelist(false)}
               type="button"
             >
               Cancel
             </button>
             <button
-              className="h-10 rounded-lg bg-slate-900 px-6 text-sm font-semibold text-white shadow-lg hover:bg-black disabled:opacity-50"
+              className="h-10 rounded-md bg-slate-900 px-6 text-sm font-semibold text-white shadow-lg hover:bg-black disabled:opacity-50"
               onClick={handleAddWhitelist}
               type="button"
               disabled={!newWhitelist.label || !newWhitelist.identifier}
@@ -419,9 +421,9 @@ export function AuditPage({ user }) {
         className="z-[80]"
         containerClassName="w-full max-w-lg"
       >
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-start gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-md border border-rose-100 bg-rose-50 text-rose-600">
               <ShieldBan size={24} />
             </span>
             <div className="min-w-0 flex-1">
@@ -435,7 +437,7 @@ export function AuditPage({ user }) {
               </p>
             </div>
             <button
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900"
+              className="grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-900"
               onClick={() => setPendingBlock(null)}
               type="button"
               disabled={processing}
@@ -444,7 +446,7 @@ export function AuditPage({ user }) {
             </button>
           </div>
           <textarea
-            className="mt-5 min-h-24 w-full rounded-lg border border-slate-200 p-3 text-sm font-medium outline-none focus:border-slate-900"
+            className="mt-5 min-h-24 w-full rounded-md border border-slate-200 p-3 text-sm font-medium outline-none focus:border-slate-900"
             onChange={(event) => setReason(event.target.value)}
             placeholder="Reason for blocking (Required)"
             value={reason}
@@ -452,7 +454,7 @@ export function AuditPage({ user }) {
           />
           <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button
-              className="btn-minimal h-10 px-4"
+              className="h-10 rounded-md border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
               onClick={() => setPendingBlock(null)}
               type="button"
               disabled={processing}
@@ -460,7 +462,7 @@ export function AuditPage({ user }) {
               Cancel
             </button>
             <button
-              className="relative overflow-hidden h-10 rounded-lg bg-rose-600 px-6 text-sm font-semibold text-white shadow-lg shadow-rose-900/10 hover:bg-rose-700 disabled:opacity-70"
+              className="relative overflow-hidden h-10 rounded-md bg-rose-600 px-6 text-sm font-semibold text-white shadow-lg shadow-rose-900/10 hover:bg-rose-700 disabled:opacity-70"
               onClick={confirmBlock}
               type="button"
               disabled={!reason.trim() || processing}
@@ -487,10 +489,10 @@ export function AuditPage({ user }) {
         className="z-[80]"
         containerClassName="w-full max-w-lg"
       >
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-md border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex items-start gap-4">
             <span
-              className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg border ${activeTab === "whitelist" ? "border-rose-100 bg-rose-50 text-rose-600" : activeTab === "perimeter" ? "border-rose-100 bg-rose-50 text-rose-600" : "border-emerald-100 bg-emerald-50 text-emerald-600"}`}
+              className={`grid h-12 w-12 shrink-0 place-items-center rounded-md border ${activeTab === "whitelist" ? "border-rose-100 bg-rose-50 text-rose-600" : activeTab === "perimeter" ? "border-rose-100 bg-rose-50 text-rose-600" : "border-emerald-100 bg-emerald-50 text-emerald-600"}`}
             >
               {activeTab === "whitelist" || activeTab === "perimeter" ? (
                 <ShieldBan size={24} />
@@ -535,7 +537,7 @@ export function AuditPage({ user }) {
               </p>
             </div>
             <button
-              className="grid h-8 w-8 place-items-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-900"
+              className="grid h-8 w-8 place-items-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-900"
               onClick={() => {
                 setPendingRevoke(null);
                 setUnblockTarget({ ip: true, mac: true });
@@ -550,7 +552,7 @@ export function AuditPage({ user }) {
           {/* Granular Unblock Controls */}
           {activeTab !== "whitelist" &&
             (pendingRevoke?.ip_address || pendingRevoke?.mac_address) && (
-              <div className="mt-6 p-4 rounded-lg border border-slate-100 bg-slate-50/50 space-y-3">
+              <div className="mt-6 p-4 rounded-md border border-slate-100 bg-slate-50/50 space-y-3">
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
                   Select Identity Targets to Restore
                 </p>
@@ -634,7 +636,7 @@ export function AuditPage({ user }) {
             )}
 
           <textarea
-            className="mt-5 min-h-24 w-full rounded-lg border border-slate-200 p-3 text-sm font-medium outline-none focus:border-slate-900"
+            className="mt-5 min-h-24 w-full rounded-md border border-slate-200 p-3 text-sm font-medium outline-none focus:border-slate-900"
             onChange={(event) => setReason(event.target.value)}
             placeholder={`Reason for ${activeTab === "whitelist" ? "revoking" : activeTab === "perimeter" ? "unblocking" : "restoring"} (Required)`}
             value={reason}
@@ -642,7 +644,7 @@ export function AuditPage({ user }) {
           />
           <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button
-              className="btn-minimal h-10 px-4"
+              className="h-10 rounded-md border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
               onClick={() => {
                 setPendingRevoke(null);
                 setUnblockTarget({ ip: true, mac: true });
@@ -653,7 +655,7 @@ export function AuditPage({ user }) {
               Cancel
             </button>
             <button
-              className={`relative overflow-hidden h-10 rounded-lg px-6 text-sm font-semibold text-white shadow-lg disabled:opacity-70 ${activeTab === "whitelist" || activeTab === "perimeter" ? "bg-rose-600 shadow-rose-900/10 hover:bg-rose-700" : "bg-emerald-600 shadow-emerald-900/10 hover:bg-emerald-700"}`}
+              className={`relative overflow-hidden h-10 rounded-md px-6 text-sm font-semibold text-white shadow-lg disabled:opacity-70 ${activeTab === "whitelist" || activeTab === "perimeter" ? "bg-rose-600 shadow-rose-900/10 hover:bg-rose-700" : "bg-emerald-600 shadow-emerald-900/10 hover:bg-emerald-700"}`}
               onClick={confirmRevoke}
               type="button"
               disabled={
@@ -698,7 +700,7 @@ export function AuditPage({ user }) {
               <button
                 type="button"
                 onClick={() => setIsAddingWhitelist(true)}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-emerald-600 px-4 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700"
               >
                 <Plus size={14} />
                 <span>Add Device</span>
@@ -723,25 +725,29 @@ export function AuditPage({ user }) {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         {availableTabs.length > 1 && (
-          <SegmentedControl
-            options={availableTabs.map((t) => ({
-              label: t.label,
-              value: t.id,
-              icon: <t.icon size={14} strokeWidth={1.5} className="shrink-0" />,
-            }))}
-            value={activeTab}
-            onChange={setActiveTab}
-            mode="light"
-            size="md"
-            stretch={false}
-            iconization={true}
-          />
+          <div className="shrink-0">
+            <SegmentedControl
+              options={availableTabs.map((t) => ({
+                label: t.label,
+                value: t.id,
+                icon: <t.icon size={14} strokeWidth={1.5} className="shrink-0" />,
+              }))}
+              value={activeTab}
+              onChange={setActiveTab}
+              mode="light"
+              size="md"
+              stretch={false}
+              iconization={true}
+            />
+          </div>
         )}
 
         <div className="flex-1 min-w-0">
           <SearchFilterBar
             count={
-              activeTab === "logs" ? filteredLogs.length : filteredAuthority.length
+              activeTab === "logs"
+                ? filteredLogs.length
+                : filteredAuthority.length
             }
             onQueryChange={setQuery}
             placeholder={
@@ -766,12 +772,12 @@ export function AuditPage({ user }) {
       )}
 
       {error ? (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
+        <div className="rounded-md border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-700">
           {error}
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm transition-all hover:shadow-sm">
+      <div className="overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm transition-all hover:shadow-sm">
         <div className="overflow-x-auto">
           {activeTab === "logs" ? (
             <>
@@ -831,7 +837,7 @@ export function AuditPage({ user }) {
                           Actor
                         </span>
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-slate-50 text-slate-400 transition-colors group-hover:border-slate-200 group-hover:bg-white group-hover:text-slate-600">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-100 bg-slate-50 text-slate-400 transition-colors group-hover:border-slate-200 group-hover:bg-white group-hover:text-slate-600">
                             <User size={18} strokeWidth={2} />
                           </div>
                           <div className="min-w-0">
@@ -851,7 +857,7 @@ export function AuditPage({ user }) {
                           Target Asset
                         </span>
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-slate-50 text-slate-400 transition-colors group-hover:border-slate-200 group-hover:bg-white group-hover:text-slate-600">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-100 bg-slate-50 text-slate-400 transition-colors group-hover:border-slate-200 group-hover:bg-white group-hover:text-slate-600">
                             <Monitor size={18} strokeWidth={2} />
                           </div>
                           <div className="min-w-0">
@@ -871,7 +877,7 @@ export function AuditPage({ user }) {
                           Network Context
                         </span>
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-100 bg-slate-50 text-slate-400 transition-colors group-hover:border-slate-200 group-hover:bg-white group-hover:text-slate-600">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-100 bg-slate-50 text-slate-400 transition-colors group-hover:border-slate-200 group-hover:bg-white group-hover:text-slate-600">
                             <Globe size={18} strokeWidth={2} />
                           </div>
                           <div className="min-w-0">
@@ -908,7 +914,7 @@ export function AuditPage({ user }) {
                             </div>
                           ) : (
                             <button
-                              className="inline-flex h-9 items-center gap-2 rounded-lg border border-rose-100 bg-rose-50 px-4 text-[10px] font-semibold uppercase tracking-wider text-rose-600 shadow-sm shadow-rose-600/5 transition-all hover:bg-rose-100 hover:border-rose-200 active:scale-[0.97]"
+                              className="inline-flex h-9 items-center gap-2 rounded-md border border-rose-100 bg-rose-50 px-4 text-[10px] font-semibold uppercase tracking-wider text-rose-600 shadow-sm shadow-rose-600/5 transition-all hover:bg-rose-100 hover:border-rose-200 active:scale-[0.97]"
                               onClick={() => {
                                 setPendingBlock(log);
                                 setReason("");
@@ -925,7 +931,7 @@ export function AuditPage({ user }) {
                   ))
                 ) : (
                   <div className="p-12 text-center">
-                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-50 text-slate-300">
+                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-slate-50 text-slate-300">
                       <ClipboardList size={24} />
                     </div>
                     <p className="text-xs font-semibold tracking-wide text-slate-400">
@@ -977,7 +983,7 @@ export function AuditPage({ user }) {
                       <div className="min-w-0">
                         <div className="flex items-center gap-3">
                           <div
-                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors group-hover:bg-white ${
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors group-hover:bg-white ${
                               activeTab === "whitelist"
                                 ? "border-emerald-100 bg-emerald-50/50 text-emerald-600"
                                 : activeTab === "perimeter"
@@ -1092,7 +1098,7 @@ export function AuditPage({ user }) {
                           Authority Controls
                         </span>
                         <button
-                          className={`inline-flex h-9 items-center gap-2 rounded-lg border px-4 text-[10px] font-semibold uppercase tracking-wider transition-all active:scale-[0.97] ${
+                          className={`inline-flex h-9 items-center gap-2 rounded-md border px-4 text-[10px] font-semibold uppercase tracking-wider transition-all active:scale-[0.97] ${
                             activeTab === "whitelist" ||
                             activeTab === "perimeter"
                               ? "border-rose-100 bg-rose-50 text-rose-600 shadow-sm shadow-rose-600/5 hover:bg-rose-100 hover:border-rose-200"
@@ -1125,7 +1131,7 @@ export function AuditPage({ user }) {
                 ) : (
                   <div className="p-12 text-center">
                     <div
-                      className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-lg ${
+                      className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-md ${
                         activeTab === "whitelist"
                           ? "bg-emerald-50 text-emerald-200"
                           : activeTab === "perimeter"

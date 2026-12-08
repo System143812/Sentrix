@@ -31,9 +31,9 @@ function LoginAlert({ error }) {
 
   if (isNetworkError) {
     return (
-      <div className="flex flex-col gap-4 rounded-xl border border-sky-100 bg-sky-50/50 p-4 animate-in fade-in slide-in-from-top-1">
+      <div className="flex flex-col gap-4 rounded-md border border-sky-100 bg-sky-50/50 p-4 animate-in fade-in slide-in-from-top-1">
         <div className="flex items-start gap-3.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white text-sky-600 shadow-sm border border-sky-100">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-white text-sky-600 shadow-sm border border-sky-100">
             <ShieldCheck size={18} strokeWidth={2.5} />
           </span>
           <div className="flex-1 pt-0.5">
@@ -58,7 +58,7 @@ function LoginAlert({ error }) {
             const win = window.open(`${getApiUrl()}/health`, "_blank");
             if (win) win.opener = window;
           }}
-          className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 text-xs font-bold text-white shadow-lg shadow-slate-900/10 transition hover:bg-slate-900 active:scale-[0.98]"
+          className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-slate-950 px-4 text-xs font-bold text-white shadow-lg shadow-slate-900/10 transition hover:bg-slate-900 active:scale-[0.98]"
         >
           Authorize This Device
         </button>
@@ -102,11 +102,11 @@ function LoginAlert({ error }) {
 
   return (
     <div
-      className={`flex flex-col gap-3.5 rounded-xl border p-4 transition-all duration-500 animate-in fade-in slide-in-from-top-1 ${colorClass}`}
+      className={`flex flex-col gap-3.5 rounded-md border p-4 transition-all duration-500 animate-in fade-in slide-in-from-top-1 ${colorClass}`}
     >
       <div className="flex items-start gap-3.5">
         <span
-          className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/80 ${iconClass}`}
+          className={`grid h-8 w-8 shrink-0 place-items-center rounded-md bg-white/80 ${iconClass}`}
         >
           <Icon size={18} strokeWidth={2.5} />
         </span>
@@ -123,7 +123,7 @@ function LoginAlert({ error }) {
       {attemptsRemaining !== undefined &&
         attemptsRemaining <= 5 &&
         attemptsRemaining > 0 && (
-          <div className="flex items-center gap-2 rounded-lg bg-rose-100/50 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-rose-700">
+          <div className="flex items-center gap-2 rounded-md bg-rose-100/50 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-rose-700">
             <AlertTriangle size={12} />
             <span>
               {attemptsRemaining}{" "}
@@ -161,13 +161,15 @@ export function LoginPage({ onLogin, error: externalError }) {
   const features = [
     {
       title: "Secure Pairing",
-      description: "Encrypted TLS communication & hardware-bound authentication.",
+      description:
+        "Encrypted TLS communication & hardware-bound authentication.",
       icon: ShieldCheck,
       color: "border-emerald-500/40 bg-emerald-500/25 text-emerald-300",
     },
     {
       title: "Power Control",
-      description: "Remote power actions (reboot, shutdown, sleep) on client machines.",
+      description:
+        "Remote power actions (reboot, shutdown, sleep) on client machines.",
       icon: Zap,
       color: "border-orange-500/40 bg-orange-500/25 text-orange-300",
     },
@@ -233,10 +235,13 @@ export function LoginPage({ onLogin, error: externalError }) {
   }, []);
 
   // Derive what to show as the login error (not the network probe error)
-  const displayError = internalError || (backendUnreachable ? null : externalError);
+  const displayError =
+    internalError || (backendUnreachable ? null : externalError);
 
   const errorMessage = (
-    typeof displayError === "string" ? displayError : displayError?.message || ""
+    typeof displayError === "string"
+      ? displayError
+      : displayError?.message || ""
   ).toLowerCase();
 
   async function handleSubmit(event) {
@@ -257,7 +262,7 @@ export function LoginPage({ onLogin, error: externalError }) {
 
   return (
     <div className="page-reveal flex min-h-screen items-center justify-center bg-mist px-4 py-8 text-ink sm:px-6 lg:px-8">
-      <div className="grid w-full max-w-6xl overflow-hidden rounded-lg border border-line bg-white shadow-sm shadow-slate-200/80 lg:min-h-[610px] lg:grid-cols-[1fr_1.05fr]">
+      <div className="grid w-full max-w-6xl overflow-hidden rounded-md border border-line bg-white shadow-sm shadow-slate-200/80 lg:min-h-[610px] lg:grid-cols-[1fr_1.05fr]">
         <section
           className="order-2 flex min-h-[360px] flex-col justify-between bg-ink bg-cover bg-center p-6 text-white sm:p-8 lg:order-1 lg:p-10"
           style={{
@@ -299,7 +304,7 @@ export function LoginPage({ onLogin, error: externalError }) {
                         setActiveIndex(idx);
                         setIsPaused(true);
                       }}
-                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border transition-colors duration-200 ${
+                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-md border transition-colors duration-200 ${
                         isActive
                           ? `${feat.color}`
                           : "border-white/10 bg-white/5 text-slate-400 hover:bg-white/10 hover:text-white"
@@ -340,7 +345,6 @@ export function LoginPage({ onLogin, error: externalError }) {
 
         <section className="order-1 flex items-center p-6 sm:p-8 lg:order-2 lg:p-10">
           <div className="mx-auto w-full max-w-md">
-            <p className="text-sm font-medium text-ocean">Sentrix Console</p>
             <h2 className="mt-3 text-3xl font-bold tracking-normal sm:text-4xl">
               Welcome back
             </h2>
@@ -382,7 +386,7 @@ export function LoginPage({ onLogin, error: externalError }) {
               {!backendUnreachable && <LoginAlert error={displayError} />}
 
               <button
-                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition hover:bg-slate-900 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-slate-950 px-4 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition hover:bg-slate-900 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                 type="submit"
                 disabled={loading || backendUnreachable || checkingBackend}
               >

@@ -81,15 +81,29 @@ export function ScreensPage({ dashboardData }) {
   ];
 
   const groupOptions = useMemo(
-    () => ["all", ...new Set(devices.map((device) => device.group || "Unassigned"))],
+    () => [
+      "all",
+      ...new Set(devices.map((device) => device.group || "Unassigned")),
+    ],
     [devices],
   );
 
   const filteredDevices = useMemo(
     () =>
       devices.filter((device) => {
-        const groupMatch = selectedGroup === "all" || (device.group || "Unassigned") === selectedGroup;
-        return groupMatch && matchesSearch(device, query, ["hostname", "ip", "group", "status", "activeApp"]);
+        const groupMatch =
+          selectedGroup === "all" ||
+          (device.group || "Unassigned") === selectedGroup;
+        return (
+          groupMatch &&
+          matchesSearch(device, query, [
+            "hostname",
+            "ip",
+            "group",
+            "status",
+            "activeApp",
+          ])
+        );
       }),
     [devices, query, selectedGroup],
   );
@@ -111,7 +125,7 @@ export function ScreensPage({ dashboardData }) {
   };
 
   return (
-    <div className="page-reveal space-y-6">
+    <div className="page-reveal space-y-4">
       {selectedDevice && (
         <ScreenMonitorModal
           device={selectedDevice}
@@ -129,8 +143,9 @@ export function ScreensPage({ dashboardData }) {
         backgroundImage="/devices_header.jpg"
       />
 
-      {/* Unified Search, Filter & View Controls Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="min-w-0 space-y-4">
+        {/* Unified Search, Filter & View Controls Toolbar */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
         <div className="flex-1 min-w-0">
           <SearchFilterBar
             count={filteredDevices.length}
@@ -156,8 +171,24 @@ export function ScreensPage({ dashboardData }) {
         <div className="flex items-center gap-2 shrink-0">
           <SegmentedControl
             options={[
-              { label: "Grid View", value: "grid", icon: <LayoutGrid size={14} strokeWidth={1.5} className="shrink-0" /> },
-              { label: "Table View", value: "table", icon: <Table size={14} strokeWidth={1.5} className="shrink-0" /> },
+              {
+                label: "Grid View",
+                value: "grid",
+                icon: (
+                  <LayoutGrid
+                    size={14}
+                    strokeWidth={1.5}
+                    className="shrink-0"
+                  />
+                ),
+              },
+              {
+                label: "Table View",
+                value: "table",
+                icon: (
+                  <Table size={14} strokeWidth={1.5} className="shrink-0" />
+                ),
+              },
             ]}
             value={viewMode}
             onChange={setViewMode}
@@ -184,19 +215,27 @@ export function ScreensPage({ dashboardData }) {
 
           {/* Pagination Footer */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-slate-200 bg-white px-4 py-3 rounded-lg shadow-sm">
+            <div className="flex items-center justify-between border-t border-slate-200 bg-white px-4 py-3 rounded-md shadow-sm">
               <div className="text-xs text-slate-500">
-                Showing <span className="font-bold text-slate-700">{(currentPage - 1) * pageSize + 1}</span> to{" "}
+                Showing{" "}
+                <span className="font-bold text-slate-700">
+                  {(currentPage - 1) * pageSize + 1}
+                </span>{" "}
+                to{" "}
                 <span className="font-bold text-slate-700">
                   {Math.min(currentPage * pageSize, filteredDevices.length)}
                 </span>{" "}
-                of <span className="font-bold text-slate-700">{filteredDevices.length}</span> devices
+                of{" "}
+                <span className="font-bold text-slate-700">
+                  {filteredDevices.length}
+                </span>{" "}
+                devices
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                   disabled={currentPage === 1}
-                  className={`rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold transition ${
+                  className={`rounded-md border border-slate-200 px-3 py-1.5 text-xs font-bold transition ${
                     currentPage === 1
                       ? "bg-slate-50 text-slate-400 cursor-not-allowed"
                       : "bg-white text-slate-700 hover:bg-slate-100"
@@ -208,9 +247,11 @@ export function ScreensPage({ dashboardData }) {
                   Page {currentPage} of {totalPages}
                 </span>
                 <button
-                  onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                  onClick={() =>
+                    setCurrentPage((p) => Math.min(p + 1, totalPages))
+                  }
                   disabled={currentPage === totalPages}
-                  className={`rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-bold transition ${
+                  className={`rounded-md border border-slate-200 px-3 py-1.5 text-xs font-bold transition ${
                     currentPage === totalPages
                       ? "bg-slate-50 text-slate-400 cursor-not-allowed"
                       : "bg-white text-slate-700 hover:bg-slate-100"
@@ -275,7 +316,7 @@ export function ScreensPage({ dashboardData }) {
                       <td className="py-3 px-4 text-right">
                         <button
                           onClick={() => setSelectedDevice(device)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 shadow-sm transition hover:bg-slate-900 hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 shadow-sm transition hover:bg-slate-900 hover:text-white"
                         >
                           <Eye size={12} /> Open View
                         </button>
@@ -288,6 +329,7 @@ export function ScreensPage({ dashboardData }) {
           </div>
         </Card>
       )}
+      </div>
     </div>
   );
 }

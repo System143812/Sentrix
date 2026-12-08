@@ -1,6 +1,7 @@
 import {
   Monitor,
   Activity,
+  Wifi,
   WifiOff,
   Unplug,
   UserCircle,
@@ -40,13 +41,11 @@ export function HomePage({
   const [query, setQuery] = useState("");
   const [selectedGroup, setSelectedGroup] = useState("all");
   const [tipIndex, setTipIndex] = useState(0);
-  const [statusFilters, setStatusFilters] = useState({
-    online: false,
-    offline: false,
-    missingPeripherals: false,
-  });
+  const [statusFilters, setStatusFilters] = useState([]);
 
   const devices = dashboardData.clients || [];
+  const onlineCount = dashboardData.online ?? 0;
+  const offlineCount = dashboardData.offline ?? 0;
   const missingCount = dashboardData.missingPeripherals || 0;
 
   useEffect(() => {
@@ -60,19 +59,78 @@ export function HomePage({
     return () => clearInterval(interval);
   }, []);
 
-  const toggleStatusFilter = (key) => {
-    setStatusFilters((prev) => ({
-      ...prev,
-      [key]: !prev[key],
-    }));
-  };
-
   const groupOptions = useMemo(
     () => [
       "all",
       ...new Set(devices.map((device) => device.group || "Unassigned")),
     ],
     [devices],
+  );
+
+  const onlineRunningCount = useMemo(
+    () =>
+      devices.filter(
+        (d) =>
+          d.status === "online" &&
+          (d.agentStatus === "running" ||
+            d.details?.agentStatus === "running" ||
+            (!d.agentStatus && !d.details?.agentStatus)),
+      ).length,
+    [devices],
+  );
+
+  const onlineOfflineAgentCount = useMemo(
+    () =>
+      devices.filter(
+        (d) =>
+          d.status === "online" &&
+          (d.agentStatus === "offline" || d.details?.agentStatus === "offline"),
+      ).length,
+    [devices],
+  );
+
+  const statusOptions = useMemo(
+    () => [
+      {
+        value: "online",
+        label: `Online Devices (${onlineCount})`,
+        icon: Wifi,
+        iconClassName: "text-emerald-600",
+        children: [
+          {
+            value: "online_running",
+            label: `Online Devices with Running Agents (${onlineRunningCount})`,
+            icon: Activity,
+            iconClassName: "text-emerald-500",
+          },
+          {
+            value: "online_offline_agent",
+            label: `Online Devices with Offline Agents (${onlineOfflineAgentCount})`,
+            icon: Activity,
+            iconClassName: "text-rose-500",
+          },
+        ],
+      },
+      {
+        value: "offline",
+        label: `Offline Devices (${offlineCount})`,
+        icon: WifiOff,
+        iconClassName: "text-rose-600",
+      },
+      {
+        value: "missingPeripherals",
+        label: `Missing Peripherals (${missingCount})`,
+        icon: Unplug,
+        iconClassName: "text-amber-600",
+      },
+    ],
+    [
+      onlineCount,
+      offlineCount,
+      missingCount,
+      onlineRunningCount,
+      onlineOfflineAgentCount,
+    ],
   );
 
   const filteredDevices = useMemo(
@@ -82,14 +140,21 @@ export function HomePage({
           selectedGroup === "all" ||
           (device.group || "Unassigned") === selectedGroup;
 
-        const activeStatusFilters = Object.entries(statusFilters)
-          .filter(([_, active]) => active)
-          .map(([key]) => key);
-
         const statusMatch =
-          activeStatusFilters.length === 0 ||
-          activeStatusFilters.some((filterKey) => {
+          statusFilters.length === 0 ||
+          statusFilters.some((filterKey) => {
             if (filterKey === "online") return device.status === "online";
+            if (filterKey === "online_running") {
+              const agentSt = device.agentStatus || device.details?.agentStatus;
+              return (
+                device.status === "online" &&
+                (agentSt === "running" || !agentSt)
+              );
+            }
+            if (filterKey === "online_offline_agent") {
+              const agentSt = device.agentStatus || device.details?.agentStatus;
+              return device.status === "online" && agentSt === "offline";
+            }
             if (filterKey === "offline") return device.status === "offline";
             if (filterKey === "missingPeripherals") {
               return (
@@ -117,7 +182,7 @@ export function HomePage({
   );
 
   return (
-    <div className="page-reveal space-y-6">
+    <div className="page-reveal space-y-4">
       <PageHeader
         title={`Welcome back, ${user?.email?.split("@")[0] || "Admin"}!`}
         subtitle={
@@ -140,66 +205,6 @@ export function HomePage({
               metrics.
             </p>
           </div>
-
-          {/* Filter Badges on the very right with increased padding */}
-          <div className="flex items-center gap-2.5 flex-wrap pt-0.5">
-            <button
-              onClick={() => toggleStatusFilter("online")}
-              type="button"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all shadow-2xs cursor-pointer border ${
-                statusFilters.online
-                  ? "bg-emerald-100/70 text-emerald-900 border-transparent font-bold shadow-2xs"
-                  : "bg-slate-100 text-slate-600 border-transparent hover:bg-slate-200/70 hover:text-slate-800"
-              }`}
-            >
-              <Activity
-                size={14}
-                className="text-emerald-600"
-              />
-              <span>Online ({dashboardData.online ?? 0})</span>
-              {statusFilters.online && (
-                <X size={14} className="ml-1 text-emerald-800 hover:text-emerald-950" />
-              )}
-            </button>
-
-            <button
-              onClick={() => toggleStatusFilter("offline")}
-              type="button"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all shadow-2xs cursor-pointer border ${
-                statusFilters.offline
-                  ? "bg-rose-100/70 text-rose-900 border-transparent font-bold shadow-2xs"
-                  : "bg-slate-100 text-slate-600 border-transparent hover:bg-slate-200/70 hover:text-slate-800"
-              }`}
-            >
-              <WifiOff
-                size={14}
-                className="text-rose-600"
-              />
-              <span>Offline ({dashboardData.offline ?? 0})</span>
-              {statusFilters.offline && (
-                <X size={14} className="ml-1 text-rose-800 hover:text-rose-950" />
-              )}
-            </button>
-
-            <button
-              onClick={() => toggleStatusFilter("missingPeripherals")}
-              type="button"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition-all shadow-2xs cursor-pointer border ${
-                statusFilters.missingPeripherals
-                  ? "bg-amber-100/70 text-amber-900 border-transparent font-bold shadow-2xs"
-                  : "bg-slate-100 text-slate-600 border-transparent hover:bg-slate-200/70 hover:text-slate-800"
-              }`}
-            >
-              <Unplug
-                size={14}
-                className="text-amber-600"
-              />
-              <span>Missing Peripherals ({missingCount})</span>
-              {statusFilters.missingPeripherals && (
-                <X size={14} className="ml-1 text-amber-800 hover:text-amber-950" />
-              )}
-            </button>
-          </div>
         </div>
 
         <SearchFilterBar
@@ -216,6 +221,17 @@ export function HomePage({
                 value: group,
                 label: group === "all" ? "All groups" : group,
               })),
+            },
+            {
+              id: "status",
+              label: "Filters",
+              placeholder: "Filter Status",
+              value: statusFilters,
+              onChange: setStatusFilters,
+              icon: Filter,
+              multiple: true,
+              isPopup: true,
+              options: statusOptions,
             },
           ]}
           onQueryChange={setQuery}

@@ -199,40 +199,40 @@ function UserDropdown({ user, loading, refresh, onLogout }) {
         className={`flex h-9 items-center gap-2 rounded-md border px-3 shadow-sm transition-all active:scale-95 ${
           dropdownOpen
             ? "border-slate-900 bg-slate-50 text-slate-900"
-            : "border-slate-200 bg-white text-slate-500 hover:border-slate-900 hover:text-slate-900"
+            : "border-slate-200 bg-white text-slate-700 hover:border-slate-900 hover:text-slate-900"
         }`}
         type="button"
       >
-        <UserCircle size={18} strokeWidth={2.5} />
-        <span className="hidden text-[10px] font-bold uppercase tracking-widest sm:inline">
+        <UserCircle size={18} strokeWidth={2.2} />
+        <span className="hidden text-xs font-medium sm:inline">
           {user.username || (user.role === "network_admin" ? "Network Admin" : "Admin")}
         </span>
         <ChevronDown
           size={14}
           className={`transition-transform duration-200 ${dropdownOpen ? "rotate-180" : ""}`}
-          strokeWidth={2.5}
+          strokeWidth={2}
         />
       </button>
 
       <div
-        className={`absolute right-0 top-full z-[100] mt-2 w-52 origin-top-right transition-all duration-200 ${
+        className={`absolute right-0 top-full z-[100] mt-2 w-56 origin-top-right transition-all duration-200 ${
           dropdownOpen
             ? "visible scale-100 opacity-100"
             : "invisible scale-95 opacity-0 pointer-events-none"
         }`}
       >
-        <div className="overflow-hidden rounded-md border border-slate-200 bg-white p-2 shadow-sm ring-1 ring-slate-900/5">
-          <div className="mb-2 border-b border-slate-50 bg-slate-50/30 px-3 py-2">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-slate-400">
+        <div className="overflow-hidden rounded-md border border-slate-200 bg-white p-2 shadow-xl ring-1 ring-slate-900/5">
+          <div className="mb-2 border-b border-slate-100 bg-slate-50/50 px-3 py-2.5">
+            <p className="text-xs font-semibold text-slate-500">
               {user.username ? `@${user.username}` : "Authenticated as"}
             </p>
-            <p className="mt-0.5 truncate text-[10px] font-bold text-slate-700">
+            <p className="mt-0.5 truncate text-xs font-medium text-slate-800">
               {user.email}
             </p>
           </div>
 
           <button
-            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[10px] font-bold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-slate-900"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -243,22 +243,22 @@ function UserDropdown({ user, loading, refresh, onLogout }) {
             type="button"
           >
             <RefreshCcw
-              size={14}
-              className={loading ? "animate-spin" : ""}
-              strokeWidth={2.5}
+              size={15}
+              className={loading ? "animate-spin text-slate-400" : "text-slate-500"}
+              strokeWidth={2}
             />
-            <div className="flex-1">
-              <p className="leading-tight">Sync Fleet</p>
-              <p className="text-[9px] font-medium text-slate-400">
+            <div className="flex-1 min-w-0">
+              <p className="leading-tight font-medium text-slate-800">Sync Fleet</p>
+              <p className="text-[11px] text-slate-400 truncate">
                 Refresh device metrics
               </p>
             </div>
           </button>
 
-          <div className="my-1 border-t border-slate-50" />
+          <div className="my-1 border-t border-slate-100" />
 
           <button
-            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-[10px] font-bold text-rose-600 transition hover:bg-rose-50"
+            className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-xs font-medium text-rose-600 transition hover:bg-rose-50"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -267,10 +267,10 @@ function UserDropdown({ user, loading, refresh, onLogout }) {
             }}
             type="button"
           >
-            <LogOut size={14} strokeWidth={2.5} />
-            <div className="flex-1">
-              <p className="leading-tight">Sign Out</p>
-              <p className="text-[9px] font-medium text-rose-400/70">
+            <LogOut size={15} strokeWidth={2} className="text-rose-500" />
+            <div className="flex-1 min-w-0">
+              <p className="leading-tight font-medium text-rose-700">Sign Out</p>
+              <p className="text-[11px] text-rose-500/80 truncate">
                 Terminate session
               </p>
             </div>
