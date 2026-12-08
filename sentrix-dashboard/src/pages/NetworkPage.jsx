@@ -106,7 +106,8 @@ function getDeploymentFailure(error, ip) {
   ) {
     return {
       title: "Action blocked by target PC security controls.",
-      detail: "The target PC rejected the request due to Windows security filtering, firewall rules, or administrator permission restrictions.",
+      detail:
+        "The target PC rejected the request due to Windows security filtering, firewall rules, or administrator permission restrictions.",
       technical: rawMessage,
     };
   }
@@ -120,14 +121,18 @@ function getDeploymentFailure(error, ip) {
   ) {
     return {
       title: "Authentication failed.",
-      detail: "The administrator credentials were rejected by the target device. Please verify your administrator username and password.",
+      detail:
+        "The administrator credentials were rejected by the target device. Please verify your administrator username and password.",
       technical: rawMessage,
     };
   }
 
   return {
-    title: rawMessage.includes("offline") ? "Agent is offline. Please try again later." : rawMessage,
-    detail: "Review the technical details below or check target PC connection and status.",
+    title: rawMessage.includes("offline")
+      ? "Agent is offline. Please try again later."
+      : rawMessage,
+    detail:
+      "Review the technical details below or check target PC connection and status.",
     technical: rawMessage,
   };
 }
@@ -138,18 +143,26 @@ function DeploymentFailureOverlay({ failure, loading, onClose, onRetry }) {
   if (!failure) return null;
 
   return (
-    <BlurOverlay onClose={onClose} className="z-[60]" containerClassName="w-full max-w-lg">
-      <div className="rounded-lg border border-rose-100 bg-white p-6 shadow-sm shadow-slate-950/20">
+    <BlurOverlay
+      onClose={onClose}
+      className="z-[60]"
+      containerClassName="w-full max-w-lg"
+    >
+      <div className="rounded-md border border-rose-100 bg-white p-6 shadow-sm shadow-slate-950/20">
         <div className="flex items-start gap-4">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-md border border-rose-100 bg-rose-50 text-rose-600">
             <AlertTriangle size={24} strokeWidth={2.5} />
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-lg font-bold text-slate-950">{failure.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-600">{failure.detail}</p>
+            <h3 className="text-lg font-bold text-slate-950">
+              {failure.title}
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              {failure.detail}
+            </p>
           </div>
           <button
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-900"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-900"
             onClick={onClose}
             type="button"
             aria-label="Close deployment failure"
@@ -158,7 +171,7 @@ function DeploymentFailureOverlay({ failure, loading, onClose, onRetry }) {
           </button>
         </div>
 
-        <div className="mt-5 rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <div className="mt-5 rounded-md border border-slate-200 bg-slate-50 p-4">
           <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
             Details
           </p>
@@ -176,12 +189,16 @@ function DeploymentFailureOverlay({ failure, loading, onClose, onRetry }) {
             OK
           </button>
           <button
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 text-sm font-bold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800 disabled:cursor-wait disabled:opacity-70"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-slate-900 px-5 text-sm font-bold text-white shadow-lg shadow-slate-900/15 transition hover:bg-slate-800 disabled:cursor-wait disabled:opacity-70"
             disabled={loading}
             onClick={onRetry}
             type="button"
           >
-            {loading ? <LoaderCircle className="animate-spin" size={16} /> : <RefreshCcw size={16} />}
+            {loading ? (
+              <LoaderCircle className="animate-spin" size={16} />
+            ) : (
+              <RefreshCcw size={16} />
+            )}
             Retry
           </button>
         </div>
@@ -211,7 +228,9 @@ export function NetworkPage({
 
   // Initialize targetSubnet from localStorage, falling back to snapshot or empty
   const [targetSubnet, setTargetSubnet] = useState(() => {
-    return localStorage.getItem("sentrix_preferred_subnet") || snapshot?.subnet || "";
+    return (
+      localStorage.getItem("sentrix_preferred_subnet") || snapshot?.subnet || ""
+    );
   });
   const [activeScanningSubnet, setActiveScanningSubnet] = useState(null);
 
@@ -229,29 +248,35 @@ export function NetworkPage({
   };
 
   const { notify } = useToast();
-  const { currentPage, pageSize, setCurrentPage, setPageSize } = usePaginationState("network", 5);
+  const { currentPage, pageSize, setCurrentPage, setPageSize } =
+    usePaginationState("network", 5);
 
   const scanResults = useMemo(() => {
     let devices = snapshot?.devices || [];
     if (targetSubnet) {
-      const normalizedTarget = targetSubnet.split('/')[0].replace(/\.0$/, '');
-      devices = devices.filter((host) => host.ip?.startsWith(`${normalizedTarget}.`));
+      const normalizedTarget = targetSubnet.split("/")[0].replace(/\.0$/, "");
+      devices = devices.filter((host) =>
+        host.ip?.startsWith(`${normalizedTarget}.`),
+      );
     }
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
-      devices = devices.filter(d =>
-        (d.ip && d.ip.toLowerCase().includes(q)) ||
-        (d.mac && d.mac.toLowerCase().includes(q)) ||
-        (d.hostname && d.hostname.toLowerCase().includes(q))
+      devices = devices.filter(
+        (d) =>
+          (d.ip && d.ip.toLowerCase().includes(q)) ||
+          (d.mac && d.mac.toLowerCase().includes(q)) ||
+          (d.hostname && d.hostname.toLowerCase().includes(q)),
       );
     }
 
     if (statusFilter !== "all") {
-      devices = devices.filter(d => {
+      devices = devices.filter((d) => {
         const st = (d.agent_status || "no agent").toLowerCase();
-        if (statusFilter === "running") return st === "running" || st === "online";
-        if (statusFilter === "no agent") return st === "none" || st === "no agent" || !st;
+        if (statusFilter === "running")
+          return st === "running" || st === "online";
+        if (statusFilter === "no agent")
+          return st === "none" || st === "no agent" || !st;
         if (statusFilter === "deploying") return st === "deploying";
         if (statusFilter === "updating") return st === "updating";
         return true;
@@ -263,17 +288,25 @@ export function NetworkPage({
 
   const eligibleCount = useMemo(() => {
     const devices = snapshot?.devices || [];
-    return devices.filter(d => {
+    return devices.filter((d) => {
       if (!d.deploy_eligible || d.gateway) return false;
       const st = (d.agent_status || "no agent").toLowerCase();
-      if (st === "running" || st === "online" || st === "deploying" || st === "updating") return false;
+      if (
+        st === "running" ||
+        st === "online" ||
+        st === "deploying" ||
+        st === "updating"
+      )
+        return false;
       return true;
     }).length;
   }, [snapshot?.devices]);
 
   const updateableCount = useMemo(() => {
     const devices = snapshot?.devices || [];
-    return devices.filter(d => d.agent_status === "running" || d.agent_status === "online").length;
+    return devices.filter(
+      (d) => d.agent_status === "running" || d.agent_status === "online",
+    ).length;
   }, [snapshot?.devices]);
 
   const paginatedResults = useMemo(() => {
@@ -307,7 +340,9 @@ export function NetworkPage({
     let successCount = 0;
 
     try {
-      const devicesMap = new Map((snapshot?.devices || []).map(d => [d.ip, d]));
+      const devicesMap = new Map(
+        (snapshot?.devices || []).map((d) => [d.ip, d]),
+      );
 
       for (const ip of selectedIps) {
         const device = devicesMap.get(ip);
@@ -329,7 +364,10 @@ export function NetworkPage({
       }
 
       if (successCount > 0) {
-        notify(`Batch deployment initiated for ${successCount} host(s).`, "success");
+        notify(
+          `Batch deployment initiated for ${successCount} host(s).`,
+          "success",
+        );
         setShowDeployModal(false);
       }
     } catch (error) {
@@ -361,7 +399,10 @@ export function NetworkPage({
         }
       }
       if (successCount > 0) {
-        notify(`Batch update initiated for ${successCount} agent(s).`, "success");
+        notify(
+          `Batch update initiated for ${successCount} agent(s).`,
+          "success",
+        );
       }
       if (failCount > 0 && successCount === 0) {
         notify(lastErrorMsg || "Batch update failed.", "failed");
@@ -394,7 +435,7 @@ export function NetworkPage({
   }
 
   return (
-    <div className="page-reveal space-y-6">
+    <div className="page-reveal space-y-4">
       {showDeployModal && (
         <BatchActionModal
           mode="deploy"
@@ -477,20 +518,25 @@ export function NetworkPage({
         </div>
 
         <div className="mt-5">
-          <ProgressBar value={snapshot?.progress || 0} color="ocean" height="h-1.5" />
+          <ProgressBar
+            value={snapshot?.progress || 0}
+            color="ocean"
+            height="h-1.5"
+          />
           <p className="mt-2 text-xs font-bold uppercase tracking-wider text-white/70">
             {snapshot?.message || "Discovery stream active"}
           </p>
         </div>
       </PageHeader>
 
-      <Card padding="6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between border-b border-slate-100 pb-5 mb-5">
+      <div className="min-w-0 space-y-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-4">
           <div className="flex flex-wrap items-center gap-3 flex-1">
             <div className="min-w-[280px] flex-1">
               <SearchFilterBar
                 query={searchQuery}
                 onQueryChange={setSearchQuery}
+                count={scanResults.length}
                 placeholder="Search IP, MAC, hostname..."
                 filters={[
                   {
@@ -536,28 +582,13 @@ export function NetworkPage({
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <h3 className="text-lg font-semibold">Devices found</h3>
-            <p className="mt-1 text-sm text-slate-500">
-              Hostnames are best-effort. Registered Sentrix agents are the
-              trusted identity source.
-            </p>
-          </div>
-          <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-md border border-line bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700">
-            <ServerCog size={16} />
-            <span className="font-bold tabular-nums">{scanResults.length}</span>
-            <span>found</span>
-          </span>
-        </div>
-
         {scanResults.length === 0 ? (
-          <div className="mt-6 rounded-md border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500">
+          <div className="rounded-md border border-dashed border-slate-200 bg-slate-50 p-6 text-sm text-slate-500">
             No hosts discovered yet. Sentrix will scan automatically, or you can
             run a rescan now.
           </div>
         ) : (
-          <div className="mt-6 overflow-x-auto rounded-md border border-slate-200">
+          <div className="overflow-x-auto rounded-md border border-slate-200 bg-white shadow-sm">
             <div className="hidden min-w-[900px] gap-4 bg-slate-50/50 px-4 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400 xl:grid xl:grid-cols-[minmax(180px,1.2fr)_minmax(120px,0.8fr)_minmax(150px,1.0fr)_minmax(140px,0.9fr)_80px_130px] border-b border-slate-100">
               <div>Host</div>
               <div>IP</div>
@@ -566,76 +597,91 @@ export function NetworkPage({
               <div>Type</div>
               <div>Agent Status</div>
             </div>
-            {paginatedResults.map((host) => (
-              <div
-                key={host.ip}
-                className="grid gap-4 border-t border-slate-100 bg-white px-4 py-4 text-sm text-slate-700 first:border-t-0 xl:min-w-[900px] xl:grid-cols-[minmax(180px,1.2fr)_minmax(120px,0.8fr)_minmax(150px,1.0fr)_minmax(140px,0.9fr)_80px_130px] xl:items-center hover:bg-slate-50/30 transition-all"
-              >
-                <div className="min-w-0">
-                  <p className="break-words font-semibold text-slate-800">
-                    {host.hostname || `Host ${host.ip?.split(".").at(-1)}`}
-                  </p>
-                  <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                    via {host.hostname_source || "scan"}
-                  </p>
+            <div className="divide-y divide-slate-100">
+              {paginatedResults.map((host) => (
+                <div
+                  key={host.ip}
+                  className="grid gap-4 border-t border-slate-100 bg-white px-4 py-4 text-sm text-slate-700 first:border-t-0 xl:min-w-[900px] xl:grid-cols-[minmax(180px,1.2fr)_minmax(120px,0.8fr)_minmax(150px,1.0fr)_minmax(140px,0.9fr)_80px_130px] xl:items-center hover:bg-slate-50/30 transition-all"
+                >
+                  <div className="min-w-0">
+                    <p className="break-words font-semibold text-slate-800">
+                      {host.hostname || `Host ${host.ip?.split(".").at(-1)}`}
+                    </p>
+                    <p className="mt-1 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+                      via {host.hostname_source || "scan"}
+                    </p>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
+                      IP
+                    </span>
+                    <span className="break-words font-data text-xs font-medium text-slate-700">
+                      {host.ip}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
+                      MAC
+                    </span>
+                    <span className="break-words font-data text-xs font-medium text-slate-400">
+                      {host.mac}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
+                      Vendor
+                    </span>
+                    <span className="break-words text-xs font-medium text-slate-600">
+                      {host.vendor || "Unknown"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
+                      Type
+                    </span>
+                    <DeviceTypeIcon
+                      type={host.device_type}
+                      kind={host.device_kind}
+                      gateway={host.gateway}
+                    />
+                  </div>
+                  <div>
+                    <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
+                      Agent Status
+                    </span>
+                    <span
+                      className={`inline-flex w-fit rounded-md border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${
+                        host.agent_status === "running"
+                          ? "border-emerald-100 bg-emerald-50 text-emerald-600"
+                          : host.agent_status === "deploying" ||
+                              host.agent_status === "updating"
+                            ? "border-blue-100 bg-blue-50 text-blue-600"
+                            : "border-slate-100 bg-slate-50 text-slate-400"
+                      }`}
+                    >
+                      {host.agent_status === "running"
+                        ? "Running"
+                        : host.agent_status === "deploying"
+                          ? "Deploying"
+                          : host.agent_status === "updating"
+                            ? "Updating"
+                            : "No agent"}
+                    </span>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
-                    IP
-                  </span>
-                  <span className="break-words font-data text-xs font-medium text-slate-700">{host.ip}</span>
-                </div>
-                <div className="min-w-0">
-                  <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
-                    MAC
-                  </span>
-                  <span className="break-words font-data text-xs font-medium text-slate-400">{host.mac}</span>
-                </div>
-                <div className="min-w-0">
-                  <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
-                    Vendor
-                  </span>
-                  <span className="break-words text-xs font-medium text-slate-600">
-                    {host.vendor || "Unknown"}
-                  </span>
-                </div>
-                <div>
-                  <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
-                    Type
-                  </span>
-                  <DeviceTypeIcon
-                    type={host.device_type}
-                    kind={host.device_kind}
-                    gateway={host.gateway}
-                  />
-                </div>
-                <div>
-                  <span className="mb-1 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
-                    Agent Status
-                  </span>
-                  <span className={`inline-flex w-fit rounded-md border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider ${
-                    host.agent_status === "running"
-                      ? "border-emerald-100 bg-emerald-50 text-emerald-600"
-                      : host.agent_status === "deploying" || host.agent_status === "updating"
-                        ? "border-blue-100 bg-blue-50 text-blue-600"
-                        : "border-slate-100 bg-slate-50 text-slate-400"
-                  }`}>
-                    {host.agent_status === "running" ? "Running" : host.agent_status === "deploying" ? "Deploying" : host.agent_status === "updating" ? "Updating" : "No agent"}
-                  </span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
+
+            <Pagination
+              currentPage={currentPage}
+              totalItems={scanResults.length}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+            />
           </div>
         )}
-
-        <Pagination
-          currentPage={currentPage}
-          totalItems={scanResults.length}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
-        />
-      </Card>
+      </div>
     </div>
   );
 }

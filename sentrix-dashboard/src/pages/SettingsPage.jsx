@@ -40,14 +40,11 @@ function SettingsSection({
   tone = "slate",
 }) {
   return (
-    <Card
-      padding="0"
-      className="flex h-full min-w-0 flex-col overflow-hidden border-slate-200/70 bg-white shadow-sm transition hover:shadow-sm"
-    >
-      <div className="flex flex-1 flex-col p-6">
-        <div className="mb-6 flex items-start gap-4">
+    <Card padding="5" className="min-w-0 border-slate-200/70 shadow-sm transition hover:shadow-sm">
+      <div className="space-y-5">
+        <div className="flex items-start gap-3.5">
           <span
-            className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border shadow-sm ${ICON_TONES[tone]}`}
+            className={`grid h-11 w-11 shrink-0 place-items-center rounded-md border shadow-sm ${ICON_TONES[tone]}`}
           >
             <Icon size={20} strokeWidth={2.25} />
           </span>
@@ -64,11 +61,18 @@ function SettingsSection({
   );
 }
 
-function ActionButton({ label, icon: Icon, description, tone = "slate", showChevron = true, disabled = false }) {
+function ActionButton({
+  label,
+  icon: Icon,
+  description,
+  tone = "slate",
+  showChevron = true,
+  disabled = false,
+}) {
   return (
     <div className={`group relative ${disabled ? "cursor-default" : ""}`}>
       <button
-        className={`btn-minimal relative h-14 w-full justify-center px-12 py-4 ${
+        className={`relative inline-flex h-14 w-full items-center justify-center rounded-md border border-slate-200 bg-white px-12 py-4 font-sans text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 active:scale-[0.98] ${
           disabled ? "pointer-events-none border-slate-100 bg-slate-50/50" : ""
         }`}
         type="button"
@@ -76,27 +80,29 @@ function ActionButton({ label, icon: Icon, description, tone = "slate", showChev
       >
         <span className="absolute left-4 flex items-center">
           <span
-            className={`rounded-lg border p-2 shadow-sm transition ${
+            className={`rounded-md border p-2 shadow-sm transition ${
               !disabled ? "group-hover:scale-105" : ""
             } ${ICON_TONES[tone]}`}
           >
             <Icon size={18} strokeWidth={2.5} />
           </span>
         </span>
-        <span className="min-w-0 truncate text-center text-sm font-bold text-slate-700">
+        <span className="min-w-0 truncate text-center text-sm font-semibold text-slate-700">
           {label}
         </span>
         {showChevron && (
           <ChevronUp
             size={16}
             className={`absolute right-4 text-slate-300 transition ${
-              !disabled ? "group-hover:-translate-y-1 group-hover:text-slate-500" : ""
+              !disabled
+                ? "group-hover:-translate-y-1 group-hover:text-slate-500"
+                : ""
             }`}
           />
         )}
       </button>
       {!disabled && (
-        <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-60 -translate-x-1/2 rounded-lg bg-slate-900 px-4 py-2.5 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm group-hover:block">
+        <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-60 -translate-x-1/2 rounded-md bg-slate-900 px-4 py-2.5 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm group-hover:block">
           {description}
           <div className="absolute left-1/2 top-full -ml-1.5 border-[6px] border-transparent border-t-slate-900" />
         </div>
@@ -140,7 +146,7 @@ function SystemConfigurationCard({ isNetworkAdmin, interval, onIntervalChanged }
               { label: "30s", value: 30000 },
             ].map((item) => (
               <button
-                className={`h-10 min-w-20 rounded-lg border px-4 py-2 text-xs font-semibold transition ${
+                className={`h-10 min-w-20 rounded-md border px-4 py-2 text-xs font-semibold transition ${
                   interval === item.value
                     ? "border-slate-900 bg-slate-900 text-white shadow-lg shadow-slate-900/10"
                     : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
@@ -154,7 +160,7 @@ function SystemConfigurationCard({ isNetworkAdmin, interval, onIntervalChanged }
               </button>
             ))}
           </div>
-          <div className="mt-4 flex gap-3 rounded-lg border border-slate-200/60 bg-slate-50/70 p-4 text-xs font-medium leading-5 text-slate-500">
+          <div className="mt-4 flex gap-3 rounded-md border border-slate-200/60 bg-slate-50/70 p-4 text-xs font-medium leading-5 text-slate-500">
             <Info size={16} className="shrink-0 text-blue-500" />
             This schedule is saved globally and sent to connected devices for
             metrics and activity collection.
@@ -226,7 +232,7 @@ function UserProfileCard({ user, onUserUpdated }) {
           />
         </div>
         <button
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#0f766e] px-5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:opacity-90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#0f766e] px-5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:opacity-90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
           disabled={pending === "profile"}
           type="submit"
         >
@@ -280,8 +286,9 @@ function CredentialCard() {
       digits[Math.floor(Math.random() * digits.length)],
       special[Math.floor(Math.random() * special.length)],
     ];
-    const rest = Array.from({ length: 8 }, () =>
-      all[Math.floor(Math.random() * all.length)]
+    const rest = Array.from(
+      { length: 8 },
+      () => all[Math.floor(Math.random() * all.length)],
     );
     const combined = [...mandatory, ...rest];
     for (let i = combined.length - 1; i > 0; i--) {
@@ -325,7 +332,7 @@ function CredentialCard() {
           required
         />
         <button
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#b45309] px-5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:opacity-90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#b45309] px-5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:opacity-90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
           disabled={pending === "password"}
           type="submit"
         >
@@ -362,14 +369,18 @@ export function SettingsPage({
   const { pending: pendingAction, setPending } = usePendingAction();
   const { notify } = useToast();
 
+  async function loadAdmins() {
+    try {
+      const users = await userApi.getUsers();
+      setAdmins(users || []);
+    } catch (err) {
+      console.error("Failed to load admins:", err);
+    }
+  }
+
   useEffect(() => {
     loadAdmins();
   }, []);
-
-  async function loadAdmins() {
-    const users = await userApi.getUsers();
-    setAdmins(users || []);
-  }
 
   async function handleCreateAdmin(event) {
     event.preventDefault();
@@ -396,7 +407,6 @@ export function SettingsPage({
     const digits = "0123456789";
     const special = "!@#$%^&*()-_=+[]{}|;:,.<>?";
     const all = upper + lower + digits + special;
-    // Guarantee at least one of each required category
     const mandatory = [
       upper[Math.floor(Math.random() * upper.length)],
       lower[Math.floor(Math.random() * lower.length)],
@@ -406,7 +416,6 @@ export function SettingsPage({
     const rest = Array.from({ length: 8 }, () =>
       all[Math.floor(Math.random() * all.length)]
     );
-    // Shuffle the combined array
     const combined = [...mandatory, ...rest];
     for (let i = combined.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -416,22 +425,23 @@ export function SettingsPage({
   }
 
   async function handleDeleteAdmin(id) {
+    if (!confirm("Are you sure you want to delete this admin account?")) return;
     setMessage("");
 
     try {
       await setPending(`delete-admin-${id}`, async () => {
         await userApi.deleteAdmin(id);
-        setMessage("Admin account removed.");
-        notify("Admin account removed.", "success");
-        await loadAdmins();
+        setAdmins((prev) => prev.filter((a) => a.id !== id));
+        setMessage("Admin account deleted.");
+        notify("Admin account deleted.", "success");
       });
-    } catch (error) {
-      notify(error.message || "Unable to remove admin account.", "failed");
+    } catch (err) {
+      notify(err.message || "Failed to delete admin.", "failed");
     }
   }
 
-  async function handleSaveGroup(event) {
-    event.preventDefault();
+  async function handleSaveGroup(e) {
+    e.preventDefault();
     setMessage("");
 
     try {
@@ -466,10 +476,8 @@ export function SettingsPage({
     try {
       await setPending(`delete-group-${id}`, async () => {
         await groupApi.deleteGroup(id);
-        setMessage(
-          "Group deleted. Devices in that group were moved to Unassigned.",
-        );
-        notify("Group deleted. Devices were moved to Unassigned.", "success");
+        setMessage("Group deleted.");
+        notify("Group deleted.", "success");
         await onGroupsChanged?.();
       });
     } catch (error) {
@@ -477,36 +485,29 @@ export function SettingsPage({
     }
   }
 
-  function startEditingGroup(group) {
-    setEditingGroupId(group.id);
-    setGroupName(group.name);
-    setGroupDescription(group.description || "");
+  async function handleStartEditGroup(g) {
+    setEditingGroupId(g.id);
+    setGroupName(g.name);
+    setGroupDescription(g.description || "");
   }
 
   return (
-    <div className="page-reveal space-y-6">
+    <div className="page-reveal space-y-4">
       <PageHeader
-        icon={ShieldCheck}
-        title="Settings"
-        subtitle="Role-based controls for account access and lab grouping."
+        icon={Zap}
+        title="Settings & Administration"
+        subtitle="Configure system-wide telemetry intervals, manage administrator access, and organize device groups."
         backgroundImage="/settings_header.jpg"
       />
 
-      {!isNetworkAdmin ? (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900">
-          This account can monitor devices and assign existing groups, but it
-          cannot create admin accounts or create, rename, or delete groups.
-        </div>
-      ) : null}
-
       {message ? (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-800">
+        <div className="rounded-md border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
           {message}
         </div>
       ) : null}
 
-      <SystemConfigurationCard 
-        isNetworkAdmin={isNetworkAdmin} 
+      <SystemConfigurationCard
+        isNetworkAdmin={isNetworkAdmin}
         interval={telemetryInterval}
         onIntervalChanged={onTelemetryIntervalChanged}
       />
@@ -524,7 +525,7 @@ export function SettingsPage({
               </p>
             </div>
             <span
-              className={`grid h-11 w-11 place-items-center rounded-lg border shadow-sm ${ICON_TONES.blue}`}
+              className={`grid h-11 w-11 place-items-center rounded-md border shadow-sm ${ICON_TONES.blue}`}
             >
               <Users size={20} />
             </span>
@@ -557,7 +558,7 @@ export function SettingsPage({
                 <PasswordValidator password={password} />
               </div>
               <button
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#1e3a8a] px-5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:opacity-90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#1e3a8a] px-5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:opacity-90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
                 disabled={pendingAction === "create-admin"}
               >
                 {pendingAction === "create-admin" ? (
@@ -569,12 +570,12 @@ export function SettingsPage({
             </form>
           ) : null}
 
-          <div className="mt-5 grid gap-2">
+          <div className="mt-5 max-h-72 overflow-y-auto pr-1 grid gap-2">
             {admins
               .filter((admin) => admin.role === "admin")
               .map((admin) => (
                 <div
-                  className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200/60 bg-slate-50/60 px-4 py-3 transition hover:border-blue-200 hover:bg-white"
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-md border border-slate-200/60 bg-slate-50/60 px-4 py-3 transition hover:border-blue-200 hover:bg-white"
                   key={admin.id}
                 >
                   <div className="min-w-0">
@@ -585,7 +586,7 @@ export function SettingsPage({
                   </div>
                   {isNetworkAdmin ? (
                     <button
-                      className="grid h-9 w-9 place-items-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600 transition hover:bg-rose-100 disabled:cursor-wait disabled:opacity-70"
+                      className="grid h-9 w-9 place-items-center rounded-md border border-rose-100 bg-rose-50 text-rose-600 transition hover:bg-rose-100 disabled:cursor-wait disabled:opacity-70"
                       disabled={pendingAction === `delete-admin-${admin.id}`}
                       onClick={() => handleDeleteAdmin(admin.id)}
                       type="button"
@@ -614,7 +615,7 @@ export function SettingsPage({
               </p>
             </div>
             <span
-              className={`grid h-11 w-11 place-items-center rounded-lg border shadow-sm ${ICON_TONES.teal}`}
+              className={`grid h-11 w-11 place-items-center rounded-md border shadow-sm ${ICON_TONES.teal}`}
             >
               <Layers size={20} />
             </span>
@@ -643,7 +644,7 @@ export function SettingsPage({
                 value={groupDescription}
               />
               <button
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#0f766e] px-5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:opacity-90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#0f766e] px-5 text-[10px] font-semibold uppercase tracking-wider text-white transition hover:opacity-90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-70"
                 disabled={pendingAction === "save-group"}
               >
                 {pendingAction === "save-group" ? (
@@ -657,10 +658,10 @@ export function SettingsPage({
             </form>
           ) : null}
 
-          <div className="mt-5 grid gap-2">
+          <div className="mt-5 max-h-72 overflow-y-auto pr-1 grid gap-2">
             {groups.map((group) => (
               <div
-                className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200/60 bg-slate-50/60 px-4 py-3 transition hover:border-teal-200 hover:bg-white"
+                className="flex min-w-0 items-center justify-between gap-3 rounded-md border border-slate-200/60 bg-slate-50/60 px-4 py-3 transition hover:border-teal-200 hover:bg-white"
                 key={group.id}
               >
                 <div className="min-w-0">
@@ -674,14 +675,14 @@ export function SettingsPage({
                 {isNetworkAdmin ? (
                   <div className="flex items-center gap-2">
                     <button
-                      className="rounded-lg border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-slate-900 hover:text-slate-900"
+                      className="rounded-md border border-slate-200 bg-white p-2 text-slate-600 transition hover:border-slate-900 hover:text-slate-900"
                       onClick={() => startEditingGroup(group)}
                       type="button"
                     >
                       <Pencil size={15} />
                     </button>
                     <button
-                      className="grid h-9 w-9 place-items-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600 transition hover:bg-rose-100 disabled:cursor-wait disabled:opacity-70"
+                      className="grid h-9 w-9 place-items-center rounded-md border border-rose-100 bg-rose-50 text-rose-600 transition hover:bg-rose-100 disabled:cursor-wait disabled:opacity-70"
                       disabled={pendingAction === `delete-group-${group.id}`}
                       onClick={() => handleDeleteGroup(group.id)}
                       type="button"
@@ -732,9 +733,9 @@ export function SettingsPage({
         </SettingsSection>
       </div>
 
-      <StorageLifecycleOverlay 
-        isOpen={isPruningOpen} 
-        onClose={() => setIsPruningOpen(false)} 
+      <StorageLifecycleOverlay
+        isOpen={isPruningOpen}
+        onClose={() => setIsPruningOpen(false)}
         isNetworkAdmin={isNetworkAdmin}
       />
 
