@@ -89,10 +89,10 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
   }
 
   return (
-    <section className="mt-6 rounded-lg border border-slate-200/60 bg-white p-5 sm:p-6 shadow-sm">
+    <section className="mt-6 rounded-md border border-slate-200/60 bg-white p-5 sm:p-6 shadow-sm">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-100 bg-amber-50 text-amber-600 shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-md border border-amber-100 bg-amber-50 text-amber-600 shadow-sm">
             <Usb size={18} strokeWidth={2.5} />
           </span>
           <h4 className="text-sm font-bold uppercase tracking-widest text-slate-800 font-ui">
@@ -115,8 +115,20 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
           <div className="mb-4">
             <SegmentedControl
               options={[
-                { label: `Active (${activeInventory.length})`, value: "active", icon: <Usb size={14} strokeWidth={1.5} className="shrink-0" /> },
-                { label: `Archived (${archivedInventory.length})`, value: "archived", icon: <Archive size={14} strokeWidth={1.5} className="shrink-0" /> },
+                {
+                  label: `Active (${activeInventory.length})`,
+                  value: "active",
+                  icon: (
+                    <Usb size={14} strokeWidth={1.5} className="shrink-0" />
+                  ),
+                },
+                {
+                  label: `Archived (${archivedInventory.length})`,
+                  value: "archived",
+                  icon: (
+                    <Archive size={14} strokeWidth={1.5} className="shrink-0" />
+                  ),
+                },
               ]}
               value={statusView}
               onChange={setStatusView}
@@ -134,7 +146,7 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
               <div className="grid gap-3">
                 {visibleInventory.map((item) => (
                   <div
-                    className="rounded-lg border border-slate-100 bg-slate-50/50 p-4 shadow-sm transition hover:bg-white hover:border-slate-200 min-w-0"
+                    className="rounded-md border border-slate-100 bg-slate-50/50 p-4 shadow-sm transition hover:bg-white hover:border-slate-200 min-w-0"
                     key={item.key}
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -171,7 +183,7 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
                       <div className="mt-4 flex flex-wrap gap-2">
                         {item.status === "missing" ? (
                           <button
-                            className="h-9 rounded-lg border border-blue-100 bg-blue-50 px-3 text-[10px] font-bold uppercase tracking-wide text-blue-700 disabled:opacity-60"
+                            className="h-9 rounded-md border border-blue-100 bg-blue-50 px-3 text-[10px] font-bold uppercase tracking-wide text-blue-700 disabled:opacity-60"
                             disabled={pendingKey === `resolve:${item.key}`}
                             onClick={() =>
                               handlePeripheralAction(item, "resolve")
@@ -183,7 +195,7 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
                         ) : null}
                         {item.status !== "archived" ? (
                           <button
-                            className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-[10px] font-bold uppercase tracking-wide text-slate-600 disabled:opacity-60"
+                            className="h-9 rounded-md border border-slate-200 bg-white px-3 text-[10px] font-bold uppercase tracking-wide text-slate-600 disabled:opacity-60"
                             disabled={pendingKey === `archive:${item.key}`}
                             onClick={() =>
                               handlePeripheralAction(item, "archive")
@@ -194,7 +206,7 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
                           </button>
                         ) : (
                           <button
-                            className="h-9 rounded-lg border border-emerald-100 bg-emerald-50 px-3 text-[10px] font-bold uppercase tracking-wide text-emerald-700 disabled:opacity-60"
+                            className="h-9 rounded-md border border-emerald-100 bg-emerald-50 px-3 text-[10px] font-bold uppercase tracking-wide text-emerald-700 disabled:opacity-60"
                             disabled={pendingKey === `recover:${item.key}`}
                             onClick={() =>
                               handlePeripheralAction(item, "recover")
@@ -210,7 +222,7 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
                 ))}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center h-full flex items-center justify-center">
+              <div className="rounded-md border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center h-full flex items-center justify-center">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-slate-300 font-ui">
                   No Inventory Samples
                 </p>
@@ -237,7 +249,7 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
               <div className="grid gap-3">
                 {events.map((event) => (
                   <div
-                    className="rounded-lg border border-slate-100 bg-slate-50/50 p-4 shadow-sm transition hover:bg-white hover:border-slate-200 min-w-0"
+                    className="rounded-md border border-slate-100 bg-slate-50/50 p-4 shadow-sm transition hover:bg-white hover:border-slate-200 min-w-0"
                     key={event.id}
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -265,7 +277,7 @@ export function PeripheralHistoryPanel({ deviceId, history, canControl }) {
                 ))}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center h-full flex items-center justify-center">
+              <div className="rounded-md border border-dashed border-slate-200 bg-slate-50/50 p-8 text-center h-full flex items-center justify-center">
                 <p className="text-[10px] font-bold uppercase tracking-widest text-slate-300 font-ui">
                   Logs Empty
                 </p>

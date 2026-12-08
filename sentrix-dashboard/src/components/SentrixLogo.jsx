@@ -97,13 +97,15 @@ export function SentrixLogo({
   className = "",
 }) {
   const logoSize = logoSizes[size] || logoSizes.md;
-  const logoTone = inverse ? logoTones.white : logoTones[tone] || logoTones.slate;
+  const logoTone = inverse
+    ? logoTones.white
+    : logoTones[tone] || logoTones.slate;
 
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       {framed ? (
         <span
-          className={`grid ${logoSize.shell} place-items-center rounded-lg border shadow-sm ring-1 ${logoTone}`}
+          className={`grid ${logoSize.shell} place-items-center rounded-md border shadow-sm ring-1 ${logoTone}`}
         >
           <SentrixMark className={logoSize.mark} />
         </span>
@@ -126,7 +128,11 @@ export function SentrixLogo({
   );
 }
 
-export function SentrixLogoLoader({ label = "Loading", compact = false, className = "text-slate-800" }) {
+export function SentrixLogoLoader({
+  label = "Loading",
+  compact = false,
+  className = "text-slate-800",
+}) {
   if (compact) {
     return (
       <span className="grid h-6 w-6 place-items-center text-current">
@@ -141,7 +147,7 @@ export function SentrixLogoLoader({ label = "Loading", compact = false, classNam
         <SentrixMark className="h-14 w-14" loading />
       </span>
       {label ? (
-        <p 
+        <p
           className="text-[10px] font-bold uppercase tracking-[0.2em]"
           style={{ fontFamily: "'Inter', sans-serif" }}
         >

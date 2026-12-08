@@ -217,15 +217,12 @@ h6,
 .analytics-hero {
   transition:
     border-color 220ms ease,
-    box-shadow 220ms ease,
-    transform 220ms ease;
+    box-shadow 220ms ease;
 }
 
 .analytics-panel:hover,
 .analytics-card:hover {
   border-color: rgba(37, 99, 235, 0.18);
-  box-shadow: 0 14px 30px rgba(15, 23, 42, 0.07);
-  transform: translateY(-1px);
 }
 
 .analytics-card {
@@ -283,7 +280,6 @@ h6,
 
 .analytics-row:hover {
   background-color: rgba(248, 250, 252, 0.92);
-  transform: translateX(2px);
 }
 
 .analytics-progress {

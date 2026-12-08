@@ -1,4 +1,10 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 import { AlertTriangle, CheckCircle2, CircleX, Info, X } from "lucide-react";
 import { generateId } from "../shared/utils";
 
@@ -34,21 +40,24 @@ export function ToastProvider({ children }) {
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
-  const notify = useCallback((message, type = "default", options = {}) => {
-    const id = generateId();
-    const nextToast = {
-      id,
-      type: toastStyles[type] ? type : "default",
-      title: options.title,
-      message,
-    };
+  const notify = useCallback(
+    (message, type = "default", options = {}) => {
+      const id = generateId();
+      const nextToast = {
+        id,
+        type: toastStyles[type] ? type : "default",
+        title: options.title,
+        message,
+      };
 
-    setToasts((current) => [nextToast, ...current].slice(0, 4));
+      setToasts((current) => [nextToast, ...current].slice(0, 4));
 
-    window.setTimeout(() => {
-      removeToast(id);
-    }, options.duration || 5200);
-  }, [removeToast]);
+      window.setTimeout(() => {
+        removeToast(id);
+      }, options.duration || 5200);
+    },
+    [removeToast],
+  );
 
   const value = useMemo(() => ({ notify }), [notify]);
 
@@ -62,18 +71,22 @@ export function ToastProvider({ children }) {
 
           return (
             <div
-              className={`pointer-events-auto flex items-start gap-3 rounded-lg border p-4 shadow-sm shadow-slate-900/10 ring-1 ring-white/60 backdrop-blur-md ${style.classes}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-md border p-4 shadow-sm shadow-slate-900/10 ring-1 ring-white/60 backdrop-blur-md ${style.classes}`}
               key={toast.id}
               role="status"
             >
-              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${style.iconClasses}`}>
+              <span
+                className={`grid h-9 w-9 shrink-0 place-items-center rounded-md ${style.iconClasses}`}
+              >
                 <Icon size={18} strokeWidth={2.5} />
               </span>
               <div className="min-w-0 flex-1">
                 {toast.title ? (
                   <p className="text-sm font-bold leading-5">{toast.title}</p>
                 ) : null}
-                <p className="text-sm font-semibold leading-5">{toast.message}</p>
+                <p className="text-sm font-semibold leading-5">
+                  {toast.message}
+                </p>
               </div>
               <button
                 className="grid h-7 w-7 shrink-0 place-items-center rounded-md text-current opacity-60 transition hover:bg-white/50 hover:opacity-100"

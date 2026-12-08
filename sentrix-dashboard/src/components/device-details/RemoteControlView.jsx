@@ -30,7 +30,12 @@ import {
   FileDownloadDialog,
 } from "./shared/Dialogs.jsx";
 
-export function RemoteControlView({ device, allDevices = [], utilityConfig, refresh }) {
+export function RemoteControlView({
+  device,
+  allDevices = [],
+  utilityConfig,
+  refresh,
+}) {
   const [commandStatus, setCommandStatus] = useState("");
   const [loadingCommand, setLoadingCommand] = useState("");
   const [showBroadcast, setShowBroadcast] = useState(false);
@@ -58,22 +63,76 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
   const pathValid = pathStatus === "valid";
 
   const powerActions = [
-    { id: "shutdown", label: "Turn off", icon: Power, hoverTone: "group-hover:text-rose-500", description: "Power off this device" },
-    { id: "restart", label: "Restart", icon: RotateCw, hoverTone: "group-hover:text-amber-500", description: "Restart this device" },
-    { id: "sleep", label: "Sleep", icon: Moon, hoverTone: "group-hover:text-blue-500", description: "Put this device to sleep" },
-    { id: "lock", label: "Lock", icon: Lock, hoverTone: "group-hover:text-slate-900", description: "Lock the active session" },
+    {
+      id: "shutdown",
+      label: "Turn off",
+      icon: Power,
+      hoverTone: "group-hover:text-rose-500",
+      description: "Power off this device",
+    },
+    {
+      id: "restart",
+      label: "Restart",
+      icon: RotateCw,
+      hoverTone: "group-hover:text-amber-500",
+      description: "Restart this device",
+    },
+    {
+      id: "sleep",
+      label: "Sleep",
+      icon: Moon,
+      hoverTone: "group-hover:text-blue-500",
+      description: "Put this device to sleep",
+    },
+    {
+      id: "lock",
+      label: "Lock",
+      icon: Lock,
+      hoverTone: "group-hover:text-slate-900",
+      description: "Lock the active session",
+    },
   ];
 
   const utilityShortcuts = [
-    { id: "network-reset", label: "Network Reset", icon: Zap, hoverTone: "group-hover:text-blue-500", description: "Flush DNS and reset IP stack" },
-    { id: "system-purge", label: "System Purge", icon: Trash2, hoverTone: "group-hover:text-rose-500", description: "Clear temp files, update cache & recycle bin" },
-    { id: "time-sync", label: "Clock Sync", icon: ClockIcon, hoverTone: "group-hover:text-emerald-500", description: "Force time synchronization" },
-    { id: "workspace-reset", label: "Clear Workspace", icon: Eraser, hoverTone: "group-hover:text-amber-500", description: "Kill all non-system applications" },
-    { id: "broadcast-message", label: "Broadcast", icon: MessageSquare, hoverTone: "group-hover:text-indigo-500", description: "Send a native screen popup" },
+    {
+      id: "network-reset",
+      label: "Network Reset",
+      icon: Zap,
+      hoverTone: "group-hover:text-blue-500",
+      description: "Flush DNS and reset IP stack",
+    },
+    {
+      id: "system-purge",
+      label: "System Purge",
+      icon: Trash2,
+      hoverTone: "group-hover:text-rose-500",
+      description: "Clear temp files, update cache & recycle bin",
+    },
+    {
+      id: "time-sync",
+      label: "Clock Sync",
+      icon: ClockIcon,
+      hoverTone: "group-hover:text-emerald-500",
+      description: "Force time synchronization",
+    },
+    {
+      id: "workspace-reset",
+      label: "Clear Workspace",
+      icon: Eraser,
+      hoverTone: "group-hover:text-amber-500",
+      description: "Kill all non-system applications",
+    },
+    {
+      id: "broadcast-message",
+      label: "Broadcast",
+      icon: MessageSquare,
+      hoverTone: "group-hover:text-indigo-500",
+      description: "Send a native screen popup",
+    },
   ];
 
   const enabledShortcuts = utilityConfig?.enabledIds
-    ? utilityShortcuts.filter(s => utilityConfig.enabledIds.includes(s.id))
+    ? utilityShortcuts.filter((s) => utilityConfig.enabledIds.includes(s.id))
     : utilityShortcuts;
 
   // Validate draft path in real-time as user types
@@ -92,7 +151,11 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
       }
       setValidatingPath(true);
       try {
-        const res = await clientApi.sendDeviceCommand(device.id, "utility:file-validate", { path: draftPath });
+        const res = await clientApi.sendDeviceCommand(
+          device.id,
+          "utility:file-validate",
+          { path: draftPath },
+        );
         if (isMounted) {
           if (res?.data?.valid) {
             setPathStatus("valid");
@@ -116,7 +179,9 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
     }
 
     validatePath();
-    return () => { isMounted = false; };
+    return () => {
+      isMounted = false;
+    };
   }, [draftPath, device.id, isDeviceOffline]);
 
   async function handleCommand(targetDevices, command, payloadFactory = {}) {
@@ -135,11 +200,16 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
 
     for (const d of targetDevices) {
       try {
-        const payload = typeof payloadFactory === "function" ? payloadFactory(d) : payloadFactory;
+        const payload =
+          typeof payloadFactory === "function"
+            ? payloadFactory(d)
+            : payloadFactory;
         await clientApi.sendDeviceCommand(d.id, command, payload);
         successCount++;
         if (count > 1) {
-          setCommandStatus(`Progress: ${successCount}/${count} devices reached...`);
+          setCommandStatus(
+            `Progress: ${successCount}/${count} devices reached...`,
+          );
         }
       } catch (error) {
         failCount++;
@@ -150,11 +220,12 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
       }
     }
 
-    const finalMsg = count > 1
-      ? `Batch finished: ${successCount} successful, ${failCount} failed.`
-      : successCount > 0
-        ? `${command.charAt(0).toUpperCase() + command.slice(1)} command sent.`
-        : lastErrorMessage;
+    const finalMsg =
+      count > 1
+        ? `Batch finished: ${successCount} successful, ${failCount} failed.`
+        : successCount > 0
+          ? `${command.charAt(0).toUpperCase() + command.slice(1)} command sent.`
+          : lastErrorMessage;
 
     setCommandStatus(finalMsg);
     notify(finalMsg, failCount === 0 ? "success" : "failed");
@@ -165,9 +236,11 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
   function getTargetDevices(scope) {
     let targetDevices = [device];
     if (scope === "group") {
-      targetDevices = allDevices.filter(d => d.group === device.group && d.status === "online");
+      targetDevices = allDevices.filter(
+        (d) => d.group === device.group && d.status === "online",
+      );
     } else if (scope === "all") {
-      targetDevices = allDevices.filter(d => d.status === "online");
+      targetDevices = allDevices.filter((d) => d.status === "online");
     }
     return targetDevices;
   }
@@ -182,7 +255,10 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
 
   function confirmPendingAction(scope) {
     if (!pendingAction) return;
-    const command = pendingAction.type === 'utility' ? `utility:${pendingAction.id}` : pendingAction.id;
+    const command =
+      pendingAction.type === "utility"
+        ? `utility:${pendingAction.id}`
+        : pendingAction.id;
     const targetDevices = getTargetDevices(scope);
     handleCommand(targetDevices, command);
     setPendingAction(null);
@@ -192,9 +268,16 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
     let allValid = true;
     for (const d of targetDevices) {
       if (d.status === "offline") continue;
-      const targetPath = d.id === device.id ? draftPath : (d.activePath || "C:/Users/Public/Desktop");
+      const targetPath =
+        d.id === device.id
+          ? draftPath
+          : d.activePath || "C:/Users/Public/Desktop";
       try {
-        const res = await clientApi.sendDeviceCommand(d.id, "utility:file-validate", { path: targetPath });
+        const res = await clientApi.sendDeviceCommand(
+          d.id,
+          "utility:file-validate",
+          { path: targetPath },
+        );
         if (res?.data?.valid) {
           d.activePath = targetPath;
           try {
@@ -217,9 +300,16 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
         }
       }
     }
-    if (fileModal === "download" && targetDevices.some(d => d.id === device.id)) {
+    if (
+      fileModal === "download" &&
+      targetDevices.some((d) => d.id === device.id)
+    ) {
       try {
-        const listRes = await clientApi.sendDeviceCommand(device.id, "utility:file-list", { path: draftPath });
+        const listRes = await clientApi.sendDeviceCommand(
+          device.id,
+          "utility:file-list",
+          { path: draftPath },
+        );
         setDownloadFiles(listRes?.data?.files || []);
       } catch {
         setDownloadFiles([]);
@@ -247,9 +337,11 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
         const reader = new FileReader();
         reader.onload = async () => {
           try {
-            const base64Data = reader.result.split(',')[1];
+            const base64Data = reader.result.split(",")[1];
             await handleCommand(targetDevices, "utility:file-upload", (d) => ({
-              path: d.activePath || (d.id === device.id ? activePath : "C:/Users/Public/Desktop"),
+              path:
+                d.activePath ||
+                (d.id === device.id ? activePath : "C:/Users/Public/Desktop"),
               fileName: file.name,
               fileData: base64Data,
               createMissingDirs,
@@ -280,14 +372,20 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
     try {
       const targetDevices = getTargetDevices(scope);
       const previewPromises = targetDevices.map(async (d) => {
-        const targetPath = d.activePath || (d.id === device.id ? activePath : "C:/Users/Public/Desktop");
+        const targetPath =
+          d.activePath ||
+          (d.id === device.id ? activePath : "C:/Users/Public/Desktop");
         try {
-          const res = await clientApi.sendDeviceCommand(d.id, "utility:file-preview-delete", {
-            path: targetPath,
-            ...filters,
-          });
+          const res = await clientApi.sendDeviceCommand(
+            d.id,
+            "utility:file-preview-delete",
+            {
+              path: targetPath,
+              ...filters,
+            },
+          );
           if (res?.success && res?.data) {
-            const taggedItems = (res.data.items || []).map(item => ({
+            const taggedItems = (res.data.items || []).map((item) => ({
               ...item,
               deviceName: d.hostname || d.ip || d.id,
               deviceId: d.id,
@@ -302,7 +400,14 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
             };
           }
         } catch {}
-        return { success: false, device: d, items: [], totalFiles: 0, totalFolders: 0, totalSize: 0 };
+        return {
+          success: false,
+          device: d,
+          items: [],
+          totalFiles: 0,
+          totalFolders: 0,
+          totalSize: 0,
+        };
       });
 
       const results = await Promise.allSettled(previewPromises);
@@ -345,7 +450,9 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
 
     const targetDevices = getTargetDevices(scope);
     await handleCommand(targetDevices, "utility:file-delete", (d) => ({
-      path: d.activePath || (d.id === device.id ? activePath : "C:/Users/Public/Desktop"),
+      path:
+        d.activePath ||
+        (d.id === device.id ? activePath : "C:/Users/Public/Desktop"),
       ...filters,
     }));
     await revalidateCurrentPath(targetDevices);
@@ -356,7 +463,11 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
     setFileModal("download");
     setLoadingFiles(true);
     try {
-      const res = await clientApi.sendDeviceCommand(device.id, "utility:file-list", { path: activePath });
+      const res = await clientApi.sendDeviceCommand(
+        device.id,
+        "utility:file-list",
+        { path: activePath },
+      );
       setDownloadFiles(res?.data?.files || []);
     } catch (err) {
       notify(err?.message || "Failed to list files in active path.", "failed");
@@ -374,16 +485,21 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
     for (const fileName of fileNames) {
       const fullFilePath = `${activePath}\\${fileName}`;
       try {
-        const res = await clientApi.sendDeviceCommand(device.id, "utility:file-download", { filePath: fullFilePath });
+        const res = await clientApi.sendDeviceCommand(
+          device.id,
+          "utility:file-download",
+          { filePath: fullFilePath },
+        );
         const data = res?.data?.data || res?.data;
 
         if (data && data.downloadUrl) {
           const rawName = data.fileName || fileName;
-          const cleanFileName = rawName.includes('\\') || rawName.includes('/')
-            ? rawName.split(/[/\\]/).pop()
-            : rawName;
+          const cleanFileName =
+            rawName.includes("\\") || rawName.includes("/")
+              ? rawName.split(/[/\\]/).pop()
+              : rawName;
 
-          const a = document.createElement('a');
+          const a = document.createElement("a");
           a.href = data.downloadUrl;
           a.download = cleanFileName;
           document.body.appendChild(a);
@@ -399,13 +515,16 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
           const byteArray = new Uint8Array(byteNumbers);
 
           const rawName = data.fileName || fileName;
-          const cleanFileName = rawName.includes('\\') || rawName.includes('/')
-            ? rawName.split(/[/\\]/).pop()
-            : rawName;
+          const cleanFileName =
+            rawName.includes("\\") || rawName.includes("/")
+              ? rawName.split(/[/\\]/).pop()
+              : rawName;
 
-          const blob = new Blob([byteArray], { type: 'application/octet-stream' });
+          const blob = new Blob([byteArray], {
+            type: "application/octet-stream",
+          });
           const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
+          const a = document.createElement("a");
           a.href = url;
           a.download = cleanFileName;
           document.body.appendChild(a);
@@ -422,7 +541,10 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
     }
 
     if (successCount > 0) {
-      notify(`Successfully downloaded ${successCount} file(s).`, failCount === 0 ? "success" : "failed");
+      notify(
+        `Successfully downloaded ${successCount} file(s).`,
+        failCount === 0 ? "success" : "failed",
+      );
     } else {
       notify("Failed to download selected file(s).", "failed");
     }
@@ -430,7 +552,6 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
 
   return (
     <div className="grid gap-6">
-
       {showBroadcast && (
         <BroadcastDialog
           device={device}
@@ -439,7 +560,9 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
           onSend={(msg, scope) => {
             setShowBroadcast(false);
             const targetDevices = getTargetDevices(scope);
-            handleCommand(targetDevices, "utility:broadcast-message", { text: msg });
+            handleCommand(targetDevices, "utility:broadcast-message", {
+              text: msg,
+            });
           }}
         />
       )}
@@ -497,7 +620,7 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
       )}
 
       {/* Remote Power Controls */}
-      <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 sm:p-6 shadow-inner">
+      <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 sm:p-6 shadow-inner">
         <h4 className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
           <Terminal size={18} strokeWidth={2.5} className="text-slate-400" />
           Remote Power Controls
@@ -510,9 +633,9 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
             return (
               <div className="group relative" key={action.id}>
                 <button
-                  className="flex h-24 w-full flex-col items-center justify-center gap-2 rounded-lg border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-wait disabled:opacity-50"
+                  className="flex h-24 w-full flex-col items-center justify-center gap-2 rounded-md border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-wait disabled:opacity-50"
                   disabled={Boolean(loadingCommand)}
-                  onClick={() => onActionClick(action, 'power')}
+                  onClick={() => onActionClick(action, "power")}
                   type="button"
                 >
                   <Icon
@@ -526,7 +649,7 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
                     {pending ? "Sending" : action.label}
                   </span>
                 </button>
-                <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-44 -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm group-hover:block">
+                <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-44 -translate-x-1/2 rounded-md bg-slate-900 px-3 py-2 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm group-hover:block">
                   {action.description}
                   <div className="absolute left-1/2 top-full -ml-1.5 border-[6px] border-transparent border-t-slate-900" />
                 </div>
@@ -537,7 +660,7 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
       </section>
 
       {/* Admin Maintenance Tools */}
-      <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 sm:p-6 shadow-inner">
+      <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 sm:p-6 shadow-inner">
         <h4 className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
           <Zap size={18} strokeWidth={2.5} className="text-slate-400" />
           Admin Maintenance Tools
@@ -551,9 +674,9 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
               return (
                 <div className="group relative" key={action.id}>
                   <button
-                    className="flex h-24 w-full flex-col items-center justify-center gap-2 rounded-lg border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-wait disabled:opacity-50"
+                    className="flex h-24 w-full flex-col items-center justify-center gap-2 rounded-md border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-wait disabled:opacity-50"
                     disabled={Boolean(loadingCommand)}
-                    onClick={() => onActionClick(action, 'utility')}
+                    onClick={() => onActionClick(action, "utility")}
                     type="button"
                   >
                     <Icon
@@ -567,7 +690,7 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
                       {pending ? "Executing" : action.label}
                     </span>
                   </button>
-                  <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-44 -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm group-hover:block">
+                  <div className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-3 hidden w-44 -translate-x-1/2 rounded-md bg-slate-900 px-3 py-2 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm group-hover:block">
                     {action.description}
                     <div className="absolute left-1/2 top-full -ml-1.5 border-[6px] border-transparent border-t-slate-900" />
                   </div>
@@ -576,7 +699,7 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
             })
           ) : (
             <div className="col-span-full flex flex-col items-center justify-center py-6 text-center">
-              <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-lg border border-slate-100 bg-slate-50 text-slate-300">
+              <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-md border border-slate-100 bg-slate-50 text-slate-300">
                 <Zap size={24} strokeWidth={2} />
               </div>
               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
@@ -591,17 +714,19 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
       </section>
 
       {/* Files Management Tools */}
-      <section className="rounded-lg border border-slate-200 bg-slate-50/70 p-5 sm:p-6 shadow-inner">
+      <section className="rounded-md border border-slate-200 bg-slate-50/70 p-5 sm:p-6 shadow-inner">
         <h4 className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-slate-600">
           <FolderOpen size={18} strokeWidth={2.5} className="text-slate-400" />
           Files Management Tools
         </h4>
 
         {/* Active Path Control & Status */}
-        <div className="mb-5 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="mb-5 rounded-md border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-600">Active Target Path</label>
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Active Target Path
+              </label>
               <button
                 type="button"
                 onClick={() => {
@@ -641,7 +766,9 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
 
           {/* Quick Preset Chips */}
           <div className="mb-3 flex flex-wrap items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Presets:</span>
+            <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">
+              Presets:
+            </span>
             {[
               { label: "Public Desktop", path: "C:/Users/Public/Desktop" },
               { label: "Public Docs", path: "C:/Users/Public/Documents" },
@@ -658,7 +785,14 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
                     : "border-slate-200 bg-slate-50/50 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 }`}
               >
-                <Folder size={11} className={draftPath === preset.path ? "text-blue-500" : "text-slate-400"} />
+                <Folder
+                  size={11}
+                  className={
+                    draftPath === preset.path
+                      ? "text-blue-500"
+                      : "text-slate-400"
+                  }
+                />
                 {preset.label}
               </button>
             ))}
@@ -666,7 +800,7 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
 
           <input
             type="text"
-            className="w-full rounded-lg border border-slate-200 bg-slate-50/50 p-3 font-mono text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
+            className="w-full rounded-md border border-slate-200 bg-slate-50/50 p-3 font-mono text-xs font-semibold text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all"
             value={draftPath}
             onChange={(e) => setDraftPath(e.target.value)}
             placeholder="C:\Users\Public\Desktop"
@@ -677,7 +811,9 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-600">
                   <AlertCircle size={14} className="shrink-0" />
-                  <span>Unsaved path changes. Save path to enable file operations.</span>
+                  <span>
+                    Unsaved path changes. Save path to enable file operations.
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -692,10 +828,19 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
                     className="h-8 rounded-md bg-slate-900 px-4 text-xs font-semibold text-white transition hover:bg-slate-800 shadow-sm"
                     onClick={async () => {
                       try {
-                        await clientApi.updateClientActivePath(device.id, draftPath);
-                        notify("Active target path saved successfully.", "success");
+                        await clientApi.updateClientActivePath(
+                          device.id,
+                          draftPath,
+                        );
+                        notify(
+                          "Active target path saved successfully.",
+                          "success",
+                        );
                       } catch (err) {
-                        notify(err?.message || "Failed to save active path.", "failed");
+                        notify(
+                          err?.message || "Failed to save active path.",
+                          "failed",
+                        );
                       }
                     }}
                   >
@@ -707,23 +852,31 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
           )}
 
           {pathStatus === "invalid" && (
-            <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 shadow-sm">
+            <div className="mt-3 flex items-center gap-2.5 rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 shadow-sm">
               <AlertCircle size={16} className="shrink-0 text-rose-500" />
-              <span>Active path does not exist or is not a directory on the target PC.</span>
+              <span>
+                Active path does not exist or is not a directory on the target
+                PC.
+              </span>
             </div>
           )}
 
           {pathStatus === "agent-offline" && (
-            <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-700 shadow-sm">
+            <div className="mt-3 flex items-center gap-2.5 rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-700 shadow-sm">
               <AlertCircle size={16} className="shrink-0 text-amber-500" />
-              <span>Agent is not responding or currently offline. Validation cannot be completed.</span>
+              <span>
+                Agent is not responding or currently offline. Validation cannot
+                be completed.
+              </span>
             </div>
           )}
 
           {pathStatus === "device-offline" && (
-            <div className="mt-3 flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-600 shadow-sm">
+            <div className="mt-3 flex items-center gap-2.5 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-600 shadow-sm">
               <AlertCircle size={16} className="shrink-0 text-slate-400" />
-              <span>Device is offline. File management actions are unavailable.</span>
+              <span>
+                Device is offline. File management actions are unavailable.
+              </span>
             </div>
           )}
         </div>
@@ -731,36 +884,65 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
         {/* Three Action Buttons */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
-            className="group flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-            disabled={validatingPath || isDeviceOffline || pathStatus === "agent-offline" || draftPath !== activePath}
+            className="group flex h-24 flex-col items-center justify-center gap-2 rounded-md border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={
+              validatingPath ||
+              isDeviceOffline ||
+              pathStatus === "agent-offline" ||
+              draftPath !== activePath
+            }
             onClick={() => setFileModal("upload")}
             type="button"
           >
-            <Upload size={24} strokeWidth={2.5} className="text-slate-400 group-hover:text-blue-500 transition-colors" />
+            <Upload
+              size={24}
+              strokeWidth={2.5}
+              className="text-slate-400 group-hover:text-blue-500 transition-colors"
+            />
             <span className="text-[10px] font-bold uppercase tracking-widest">
               Upload File
             </span>
           </button>
 
           <button
-            className="group flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-            disabled={!pathValid || validatingPath || isDeviceOffline || pathStatus === "agent-offline" || draftPath !== activePath}
+            className="group flex h-24 flex-col items-center justify-center gap-2 rounded-md border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={
+              !pathValid ||
+              validatingPath ||
+              isDeviceOffline ||
+              pathStatus === "agent-offline" ||
+              draftPath !== activePath
+            }
             onClick={() => setFileModal("delete")}
             type="button"
           >
-            <Trash2 size={24} strokeWidth={2.5} className="text-slate-400 group-hover:text-rose-500 transition-colors" />
+            <Trash2
+              size={24}
+              strokeWidth={2.5}
+              className="text-slate-400 group-hover:text-rose-500 transition-colors"
+            />
             <span className="text-[10px] font-bold uppercase tracking-widest">
               Filtered Delete
             </span>
           </button>
 
           <button
-            className="group flex h-24 flex-col items-center justify-center gap-2 rounded-lg border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
-            disabled={!pathValid || validatingPath || isDeviceOffline || pathStatus === "agent-offline" || draftPath !== activePath}
+            className="group flex h-24 flex-col items-center justify-center gap-2 rounded-md border border-slate-200/60 bg-slate-50/30 text-slate-600 shadow-sm transition-all hover:border-slate-300 hover:bg-white hover:shadow-sm active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+            disabled={
+              !pathValid ||
+              validatingPath ||
+              isDeviceOffline ||
+              pathStatus === "agent-offline" ||
+              draftPath !== activePath
+            }
             onClick={openDownloadModal}
             type="button"
           >
-            <Download size={24} strokeWidth={2.5} className="text-slate-400 group-hover:text-emerald-500 transition-colors" />
+            <Download
+              size={24}
+              strokeWidth={2.5}
+              className="text-slate-400 group-hover:text-emerald-500 transition-colors"
+            />
             <span className="text-[10px] font-bold uppercase tracking-widest">
               Download File
             </span>
@@ -769,7 +951,7 @@ export function RemoteControlView({ device, allDevices = [], utilityConfig, refr
       </section>
 
       {commandStatus ? (
-        <div className="flex items-center gap-3 rounded-lg border border-slate-200/60 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-700 shadow-sm">
+        <div className="flex items-center gap-3 rounded-md border border-slate-200/60 bg-slate-50 px-4 py-3 text-xs font-bold text-slate-700 shadow-sm">
           <div className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
           {commandStatus}
         </div>

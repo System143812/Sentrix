@@ -33,6 +33,10 @@ import {
   MessageSquare,
   Eraser,
   Clock as ClockIcon,
+  Wifi,
+  WifiOff,
+  Activity,
+  Unplug,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MetricPill } from "./MetricPill.jsx";
@@ -42,6 +46,7 @@ import { useToast } from "./ToastProvider.jsx";
 import { DetailLoader } from "./DetailLoader.jsx";
 import { SegmentedControl } from "./SegmentedControl.jsx";
 import { SelectDropdown } from "./SelectDropdown.jsx";
+import { ExpandButton } from "./ExpandButton.jsx";
 import * as clientApi from "../services/clientApi.js";
 import * as settingsApi from "../services/settingsApi.js";
 import {
@@ -59,13 +64,55 @@ import { BehaviorAnalyticsView } from "./device-details/BehaviorAnalyticsView.js
 import { RemoteControlView } from "./device-details/RemoteControlView.jsx";
 import { PeripheralHistoryPanel } from "./device-details/PeripheralHistoryPanel.jsx";
 
+function DeviceStatusIcons({ device }) {
+  const isOnline = device.status === "online";
+  const agentSt = device.agentStatus || device.details?.agentStatus;
+  const isRunning = isOnline && (agentSt === "running" || !agentSt);
+  const isAgentOffline = isOnline && agentSt === "offline";
+  const missingCount = (device.missingPeripherals || 0) || (device.details?.missingPeripherals || 0);
+
+  return (
+    <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md border border-slate-200 shadow-xs">
+      {isOnline ? (
+        <span title="Online Device" className="flex items-center text-emerald-600">
+          <Wifi size={14} strokeWidth={2} />
+        </span>
+      ) : (
+        <span title="Offline Device" className="flex items-center text-rose-600">
+          <WifiOff size={14} strokeWidth={2} />
+        </span>
+      )}
+
+      {isOnline && (
+        isRunning ? (
+          <span title="Agent Running" className="flex items-center text-emerald-500">
+            <Activity size={14} strokeWidth={2} />
+          </span>
+        ) : isAgentOffline ? (
+          <span title="Agent Offline" className="flex items-center text-rose-500">
+            <Activity size={14} strokeWidth={2} />
+          </span>
+        ) : null
+      )}
+
+      {missingCount > 0 && (
+        <span title={`Missing Peripherals (${missingCount})`} className="flex items-center text-amber-600">
+          <Unplug size={14} strokeWidth={2} />
+        </span>
+      )}
+    </div>
+  );
+}
+
 function DetailViewSwitch({ activeView, onChange, canControl }) {
   const buttons = [
     { id: "specification", label: "Specs", icon: Monitor },
     { id: "networkActivity", label: "Processes", icon: Cpu },
     { id: "behavior", label: "History", icon: History },
     { id: "peripherals", label: "Peripherals", icon: Usb },
-    ...(canControl ? [{ id: "remoteControl", label: "Remote", icon: Terminal }] : []),
+    ...(canControl
+      ? [{ id: "remoteControl", label: "Remote", icon: Terminal }]
+      : []),
   ];
 
   return (
@@ -87,7 +134,21 @@ function DetailViewSwitch({ activeView, onChange, canControl }) {
   );
 }
 
-function DeviceDetails({ allDevices, device, hardware, metricHistory, peripheralHistory, loading, error, canControl, canManagePeripherals, utilityConfig, refresh, activeView, setActiveView }) {
+function DeviceDetails({
+  allDevices,
+  device,
+  hardware,
+  metricHistory,
+  peripheralHistory,
+  loading,
+  error,
+  canControl,
+  canManagePeripherals,
+  utilityConfig,
+  refresh,
+  activeView,
+  setActiveView,
+}) {
   if (loading && !hardware && !metricHistory) {
     return (
       <div className="border-t border-line bg-slate-50 px-4 sm:px-5">
@@ -107,7 +168,11 @@ function DeviceDetails({ allDevices, device, hardware, metricHistory, peripheral
         </p>
       ) : null}
 
-      <DetailViewSwitch activeView={activeView} onChange={setActiveView} canControl={canControl} />
+      <DetailViewSwitch
+        activeView={activeView}
+        onChange={setActiveView}
+        canControl={canControl}
+      />
 
       {activeView === "specification" ? (
         <SpecificationView
@@ -128,7 +193,12 @@ function DeviceDetails({ allDevices, device, hardware, metricHistory, peripheral
           canControl={canControl}
         />
       ) : (
-        <RemoteControlView device={device} allDevices={allDevices} utilityConfig={utilityConfig} refresh={refresh} />
+        <RemoteControlView
+          device={device}
+          allDevices={allDevices}
+          utilityConfig={utilityConfig}
+          refresh={refresh}
+        />
       )}
     </div>
   );
@@ -157,7 +227,10 @@ export function DeviceTable({
   const [deviceViews, setDeviceViews] = useState({});
 
   useEffect(() => {
-    settingsApi.getUtilityConfig().then(setUtilityConfig).catch(() => {});
+    settingsApi
+      .getUtilityConfig()
+      .then(setUtilityConfig)
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -176,20 +249,28 @@ export function DeviceTable({
 
       Promise.all([
         clientApi.getClientHardware(expandedId).catch(() => null),
-        clientApi.getClientMetrics(expandedId, { range: "24h", limit: 1440 }).catch(() => null),
+        clientApi
+          .getClientMetrics(expandedId, { range: "24h", limit: 1440 })
+          .catch(() => null),
         clientApi.getClientPeripheralHistory(expandedId).catch(() => null),
       ]).then(([hardware, metricHistory, peripheralHistory]) => {
         if (!active) return;
-        
+
         setDetailCache((prev) => ({
           ...prev,
           [expandedId]: {
             hardware: hardware || prev[expandedId]?.hardware,
             metricHistory: metricHistory || prev[expandedId]?.metricHistory,
-            peripheralHistory: peripheralHistory || { inventory: [], events: [] },
+            peripheralHistory: peripheralHistory || {
+              inventory: [],
+              events: [],
+            },
             loading: false,
             loaded: true,
-            error: (!hardware && !metricHistory && !peripheralHistory) ? "Failed to load device details." : "",
+            error:
+              !hardware && !metricHistory && !peripheralHistory
+                ? "Failed to load device details."
+                : "",
             timestamp: Date.now(),
           },
         }));
@@ -212,7 +293,7 @@ export function DeviceTable({
 
   if (loading) {
     return (
-      <DetailLoader 
+      <DetailLoader
         title="Loading Fleet Registry"
         subtitle="Retrieving registered devices and synchronizing live agent connections..."
       />
@@ -221,8 +302,8 @@ export function DeviceTable({
 
   if (devices.length === 0) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-12 text-center shadow-sm">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-slate-50 text-slate-300">
+      <div className="rounded-md border border-slate-200 bg-white p-12 text-center shadow-sm">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-slate-50 text-slate-300">
           <Monitor size={24} />
         </div>
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -256,7 +337,7 @@ export function DeviceTable({
         loading={isArchiving}
       />
 
-      <div className="overflow-visible rounded-lg border border-slate-200 bg-white shadow-sm transition-all hover:shadow-sm">
+      <div className="overflow-visible rounded-md border border-slate-200 bg-white shadow-sm transition-all hover:shadow-sm">
         <div className="hidden border-b border-slate-100 bg-slate-50/50 px-5 py-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400 xl:grid xl:grid-cols-[48px_minmax(160px,1fr)_minmax(130px,0.8fr)_minmax(240px,1.3fr)_minmax(180px,0.9fr)_100px_auto] xl:items-center xl:gap-8">
           <div />
           <div>Device</div>
@@ -275,7 +356,7 @@ export function DeviceTable({
 
             return (
               <article
-                className={`rounded-lg transition-all duration-200 ${
+                className={`rounded-md transition-all duration-200 ${
                   expanded ? "bg-slate-100/60 shadow-sm" : "bg-white"
                 }`}
                 key={device.id}
@@ -285,33 +366,13 @@ export function DeviceTable({
                   onClick={() => setExpandedId(expanded ? null : device.id)}
                 >
                   <div className="flex items-center justify-between xl:block">
-                    <button
-                      className={`grid h-11 w-11 place-items-center rounded-lg border shadow-sm transition-all duration-300 active:scale-95 sm:h-10 sm:w-10 ${
-                        expanded
-                          ? "rotate-180 border-slate-900 bg-slate-900 text-white shadow-lg shadow-slate-900/20"
-                          : "border-slate-200 bg-white text-slate-400 hover:border-slate-400 hover:text-slate-900"
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setExpandedId(expanded ? null : device.id);
-                      }}
-                      title={expanded ? "Collapse details" : "Expand details"}
-                      type="button"
-                    >
-                      <ChevronDown size={18} strokeWidth={2.5} className={expanded ? "chevron-collapse-hint" : "chevron-hint"} />
-                    </button>
+                    <ExpandButton
+                      isExpanded={expanded}
+                      onClick={() => setExpandedId(expanded ? null : device.id)}
+                    />
 
                     <div className="flex items-center gap-3 xl:hidden">
-                      <span
-                        className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-[9px] font-semibold uppercase tracking-wider ${
-                          device.status === "online"
-                            ? "border-emerald-100 bg-emerald-50 text-emerald-600"
-                            : "border-rose-100 bg-rose-50 text-rose-600"
-                        }`}
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${device.status === "online" ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`} />
-                        {device.status}
-                      </span>
+                      <DeviceStatusIcons device={device} />
                     </div>
                   </div>
 
@@ -333,12 +394,14 @@ export function DeviceTable({
                     </div>
                   </div>
 
-                  <div className="min-w-0 rounded-lg border border-slate-100 bg-slate-50/50 p-4 xl:border-0 xl:bg-transparent xl:p-0">
+                  <div className="min-w-0 rounded-md border border-slate-100 bg-slate-50/50 p-4 xl:border-0 xl:bg-transparent xl:p-0">
                     <span className="mb-2 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
                       Network Identity
                     </span>
                     <div className="flex flex-col gap-1">
-                      <span className="block font-data text-xs font-semibold text-slate-700">{device.ip}</span>
+                      <span className="block font-data text-xs font-semibold text-slate-700">
+                        {device.ip}
+                      </span>
                       <span className="block font-data text-[10px] font-medium text-slate-400">
                         {device.mac}
                       </span>
@@ -372,7 +435,10 @@ export function DeviceTable({
                     <span className="mb-2 block text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
                       Assigned Group
                     </span>
-                    <div className="w-full xl:w-44" onClick={(e) => e.stopPropagation()}>
+                    <div
+                      className="w-full xl:w-44"
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <SelectDropdown
                         options={[
                           ...new Set([
@@ -390,28 +456,22 @@ export function DeviceTable({
                         size="md"
                         mode="light"
                         icon={Users}
+                        transparent={true}
                       />
                     </div>
                   </div>
 
                   <div className="hidden items-center xl:flex">
-                    <span
-                      className={`inline-flex items-center gap-2 rounded-md border px-3 py-1 text-[9px] font-semibold uppercase tracking-wider ${
-                        device.status === "online"
-                          ? "border-emerald-100 bg-emerald-50 text-emerald-600 shadow-sm"
-                          : "border-rose-100 bg-rose-50 text-rose-600 shadow-sm"
-                      }`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${device.status === "online" ? "bg-emerald-500 animate-pulse" : "bg-rose-500"}`} />
-                      {device.status}
-                    </span>
+                    <DeviceStatusIcons device={device} />
                   </div>
 
                   <div className="flex items-center justify-between border-t border-slate-100 pt-5 xl:justify-end xl:border-0 xl:pt-0">
-                    <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">Management</span>
+                    <span className="text-[9px] font-semibold uppercase tracking-wider text-slate-400 xl:hidden">
+                      Management
+                    </span>
                     <div className="relative group/archive">
                       <button
-                        className="grid h-10 w-10 place-items-center rounded-lg border border-rose-100 bg-rose-50 text-rose-600 shadow-sm transition-all hover:border-rose-300 hover:bg-rose-100 active:scale-95 xl:h-9 xl:w-9"
+                        className="grid h-10 w-10 place-items-center rounded-md border border-rose-100 bg-rose-50 text-rose-600 shadow-sm transition-all hover:border-rose-300 hover:bg-rose-100 active:scale-95 xl:h-9 xl:w-9"
                         onClick={(e) => {
                           e.stopPropagation();
                           setPendingArchive(device);
@@ -421,7 +481,7 @@ export function DeviceTable({
                       >
                         <Archive size={18} strokeWidth={2.5} />
                       </button>
-                      <span className="pointer-events-none absolute bottom-full right-0 z-50 mb-3 hidden w-48 rounded-lg bg-slate-900 px-3 py-2 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm xl:group-hover/archive:block">
+                      <span className="pointer-events-none absolute bottom-full right-0 z-50 mb-3 hidden w-48 rounded-md bg-slate-900 px-3 py-2 text-center text-[11px] font-medium leading-relaxed text-white shadow-sm xl:group-hover/archive:block">
                         Archive this device from the registered list
                         <div className="absolute right-3 top-full border-[6px] border-transparent border-t-slate-900" />
                       </span>
@@ -431,7 +491,9 @@ export function DeviceTable({
 
                 <div
                   className={`grid transition-all duration-300 ease-in-out ${
-                    expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                    expanded
+                      ? "grid-rows-[1fr] opacity-100"
+                      : "grid-rows-[0fr] opacity-0"
                   }`}
                 >
                   <div className="overflow-hidden">
@@ -442,13 +504,20 @@ export function DeviceTable({
                       hardware={detailCache[device.id]?.hardware}
                       loading={detailCache[device.id]?.loading}
                       metricHistory={detailCache[device.id]?.metricHistory}
-                      peripheralHistory={detailCache[device.id]?.peripheralHistory}
+                      peripheralHistory={
+                        detailCache[device.id]?.peripheralHistory
+                      }
                       canControl={canControl}
                       canManagePeripherals={canManagePeripherals}
                       utilityConfig={utilityConfig}
                       refresh={refresh}
                       activeView={deviceViews[device.id] || "specification"}
-                      setActiveView={(view) => setDeviceViews(prev => ({ ...prev, [device.id]: view }))}
+                      setActiveView={(view) =>
+                        setDeviceViews((prev) => ({
+                          ...prev,
+                          [device.id]: view,
+                        }))
+                      }
                     />
                   </div>
                 </div>

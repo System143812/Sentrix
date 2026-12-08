@@ -12,7 +12,11 @@ export function SegmentedControl({
 }) {
   const containerRef = useRef(null);
   const buttonRefs = useRef({});
-  const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0, opacity: 0 });
+  const [indicatorStyle, setIndicatorStyle] = useState({
+    left: 0,
+    width: 0,
+    opacity: 0,
+  });
 
   useEffect(() => {
     const activeBtn = buttonRefs.current[value];
@@ -27,19 +31,22 @@ export function SegmentedControl({
 
   const modeStyles = {
     light: {
-      container: "bg-slate-100 ring-1 ring-inset ring-slate-200/80 text-slate-700 shadow-sm",
+      container:
+        "bg-transparent ring-1 ring-inset ring-slate-200/80 text-slate-700",
       button: "text-slate-600 hover:text-slate-900 bg-transparent",
       active: "text-white font-bold",
       indicator: "bg-slate-900 shadow-sm",
     },
     dark: {
-      container: "bg-slate-900 ring-1 ring-inset ring-slate-800 text-slate-300 shadow-sm",
+      container:
+        "bg-transparent ring-1 ring-inset ring-slate-800 text-slate-300",
       button: "text-slate-400 hover:text-white bg-transparent",
       active: "text-slate-950 font-bold",
       indicator: "bg-white shadow-sm",
     },
     glass: {
-      container: "bg-white/10 ring-1 ring-inset ring-white/20 backdrop-blur-md text-white shadow-sm",
+      container:
+        "bg-transparent ring-1 ring-inset ring-white/20 backdrop-blur-md text-white",
       button: "text-white/70 hover:text-white bg-transparent",
       active: "text-slate-950 font-bold",
       indicator: "bg-white shadow-md",
@@ -60,7 +67,7 @@ export function SegmentedControl({
       ref={containerRef}
       role="tablist"
       aria-label="Segmented control"
-      className={`relative inline-flex items-center rounded-lg p-0 gap-1 overflow-hidden transition-all ${
+      className={`relative inline-flex items-center rounded-md p-0 gap-1 overflow-hidden transition-all ${
         stretch ? "w-full max-w-lg" : "w-full sm:w-fit"
       } ${currentMode.container} ${className}`}
     >
@@ -90,9 +97,25 @@ export function SegmentedControl({
               stretch ? "flex-1" : "flex-1 sm:flex-initial"
             } ${isActive ? currentMode.active : currentMode.button}`}
           >
-            {opt.icon && <span className={opt.label ? (iconization ? "sm:mr-1.5 shrink-0" : "mr-1.5 shrink-0") : "shrink-0"}>{opt.icon}</span>}
+            {opt.icon && (
+              <span
+                className={
+                  opt.label
+                    ? iconization
+                      ? "sm:mr-1.5 shrink-0"
+                      : "mr-1.5 shrink-0"
+                    : "shrink-0"
+                }
+              >
+                {opt.icon}
+              </span>
+            )}
             {opt.label && (
-              <span className={iconization ? "hidden sm:inline truncate" : "truncate"}>
+              <span
+                className={
+                  iconization ? "hidden sm:inline truncate" : "truncate"
+                }
+              >
                 {opt.label}
               </span>
             )}

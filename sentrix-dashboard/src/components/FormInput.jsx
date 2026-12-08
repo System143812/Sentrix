@@ -50,8 +50,10 @@ export function FormInput({
           autoComplete={autoComplete}
           aria-label={label}
           aria-describedby={error ? `${name}-error` : undefined}
-          className={`h-11 w-full rounded-lg border border-line bg-slate-50 px-3 text-sm outline-none transition focus:border-slate-950 focus:ring-4 focus:ring-slate-950/5 disabled:opacity-50 ${
-            error ? "border-red-500 focus:border-red-500 focus:ring-red-100" : ""
+          className={`h-11 w-full rounded-md border border-line bg-slate-50 px-3 text-sm outline-none transition focus:border-slate-950 focus:ring-4 focus:ring-slate-950/5 disabled:opacity-50 ${
+            error
+              ? "border-red-500 focus:border-red-500 focus:ring-red-100"
+              : ""
           } ${Icon ? "pl-10" : ""} ${isPassword && onGenerate ? "pr-20" : isPassword ? "pr-10" : ""} ${className}`}
         />
         {isPassword && onGenerate && (
@@ -77,7 +79,10 @@ export function FormInput({
         )}
       </div>
       {error && (
-        <p id={`${name}-error`} className="mt-1.5 text-[11px] font-bold uppercase tracking-wider text-red-500">
+        <p
+          id={`${name}-error`}
+          className="mt-1.5 text-[11px] font-bold uppercase tracking-wider text-red-500"
+        >
           {error}
         </p>
       )}
