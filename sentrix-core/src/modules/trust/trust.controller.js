@@ -24,7 +24,10 @@ export async function downloadCA(req, res, next) {
   try {
     const metadata = await getRootCAMetadata();
     res.setHeader("Content-Type", "application/x-x509-ca-cert");
-    res.setHeader("Content-Disposition", 'attachment; filename="sentrix-root-ca.crt"');
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="sentrix-root-ca.crt"',
+    );
     res.send(metadata.rawCert);
   } catch (error) {
     next(error);
@@ -73,7 +76,7 @@ export async function getTrustPage(req, res, next) {
       --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
       --radius-md: 0.375rem;
       --radius-lg: 0.5rem;
-      --radius-xl: 0.5rem;
+      --radius-md: 0.5rem;
       --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     }
 
